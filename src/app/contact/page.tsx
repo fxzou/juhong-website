@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
+import { company } from "@/lib/company";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
 export const metadata: Metadata = {
-  title: "Contact PerfumeCaps - Get Your Custom Quote Today",
+  title: `Contact ${company.brandName} - Zamak Perfume Cap Quote`,
   description:
-    "Contact PerfumeCaps for custom perfume cap quotes, samples, and consultation. Phone: +86 138 0000 0000. Email: info@perfumecaps.com. Factory: Pudong, Shanghai, China. Reply within 24 hours.",
+    `Contact ${company.legalName} for zamak perfume cap quotes, samples, and OEM/ODM consultation. Felix: ${company.primaryPhone}. Email: ${company.email}. Factory office: Dongguan, Guangdong, China.`,
   keywords: [
     "contact perfumecaps",
     "perfume cap quote",
@@ -20,16 +21,16 @@ export const metadata: Metadata = {
     canonical: "/contact",
   },
   openGraph: {
-    title: "Contact PerfumeCaps - Get Your Custom Quote Today",
+    title: `Contact ${company.brandName} - Get Your Custom Quote`,
     description:
-      "Contact us for custom perfume cap quotes, samples, and consultation. Reply within 24 hours.",
+      "Contact Juhong for zamak perfume cap quotes, samples, mold options, and OEM/ODM consultation.",
     url: `${siteUrl}/contact`,
     type: "website",
   },
   twitter: {
-    title: "Contact PerfumeCaps - Get Your Custom Quote Today",
+    title: `Contact ${company.brandName} - Get Your Custom Quote`,
     description:
-      "Contact us for custom perfume cap quotes, samples, and professional consultation.",
+      "Contact Juhong for zamak perfume cap quotes, samples, and professional consultation.",
   },
 };
 
@@ -37,25 +38,28 @@ const contactInfo = [
   {
     icon: Phone,
     title: "Phone",
-    lines: ["+86 138 0000 0000", "+86 020 8888 9999"],
-    desc: "Call us for immediate assistance",
+    lines: [
+      `${company.primaryContact.name}: ${company.primaryContact.phone}`,
+      `${company.secondaryContact.name}: ${company.secondaryContact.phone}`,
+    ],
+    desc: "Call or WhatsApp us for direct support",
   },
   {
     icon: Mail,
     title: "Email",
-    lines: ["info@perfumecaps.com", "sales@perfumecaps.com"],
-    desc: "We reply within 24 hours",
+    lines: [company.email, `WeChat: ${company.primaryContact.wechat}`],
+    desc: "Send product drawings, bottle details, or target price",
   },
   {
     icon: MapPin,
     title: "Address",
-    lines: ["No. 888 Industrial Road", "Pudong New Area, Shanghai"],
-    desc: "Visit our factory by appointment",
+    lines: ["Dongguan Office", company.address],
+    desc: "Factory visits and sample meetings by appointment",
   },
   {
     icon: Clock,
     title: "Business Hours",
-    lines: ["Mon - Fri: 9:00 AM - 6:00 PM", "Sat: 9:00 AM - 12:00 PM"],
+    lines: [company.workTime, "Monday to Saturday"],
     desc: "China Standard Time (GMT+8)",
   },
 ];
@@ -73,40 +77,29 @@ export default function ContactPage() {
   const localBusinessSchema = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "name": "PerfumeCaps",
+    "name": company.legalName,
+    "alternateName": company.brandName,
     "image": `${siteUrl}/images/about-factory.jpg`,
     "url": siteUrl,
-    "telephone": "+86-138-0000-0000",
-    "email": "info@perfumecaps.com",
+    "telephone": company.primaryPhoneSchema,
+    "email": company.email,
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "No. 888 Industrial Road",
-      "addressLocality": "Shanghai",
-      "addressRegion": "Pudong New Area",
-      "postalCode": "200120",
+      "streetAddress": company.address,
+      "addressLocality": "Dongguan",
+      "addressRegion": "Guangdong",
       "addressCountry": "CN"
-    },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 31.2304,
-      "longitude": 121.4737
     },
     "openingHoursSpecification": [
       {
         "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "09:00",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "opens": "08:00",
         "closes": "18:00"
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": "Saturday",
-        "opens": "09:00",
-        "closes": "12:00"
       }
     ],
     "priceRange": "$$",
-    "description": "Professional zinc alloy perfume cap manufacturer offering custom design and OEM/ODM services."
+    "description": company.description
   };
 
   return (
@@ -127,8 +120,8 @@ export default function ContactPage() {
             Get in <span className="text-gradient-gold">Touch</span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            Ready to start your project? Contact our expert team for custom quotes,
-            samples, and professional consultation.
+            Ready to start your project? Contact Felix or Hana for custom quotes,
+            existing mold options, samples, and OEM/ODM consultation.
           </p>
         </div>
       </section>
@@ -164,8 +157,9 @@ export default function ContactPage() {
                 Send Us an Inquiry
               </h2>
               <p className="text-gray-600 mb-8">
-                Fill out the form below and our team will get back to you within 24
-                hours with a detailed quotation.
+                Fill out the form below and our sales team will reply with mold
+                options, sample details, and a quotation based on your cap design,
+                finish, bottle fit, and target quantity.
               </p>
               <ContactForm />
             </div>

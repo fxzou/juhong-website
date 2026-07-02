@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { company } from "@/lib/company";
 
 function FacebookIcon() {
   return (
@@ -46,17 +47,17 @@ export default function Footer() {
           <div className="space-y-4">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 gradient-gold rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold">PC</span>
+                <span className="text-white font-bold">JH</span>
               </div>
               <div>
-                <span className="text-xl font-display font-bold">PerfumeCaps</span>
-                <p className="text-sm text-gray-400">Premium Manufacturing</p>
+                <span className="text-xl font-display font-bold">{company.brandName}</span>
+                <p className="text-sm text-gray-400">{company.tagline}</p>
               </div>
             </div>
             <p className="text-gray-300 text-sm leading-relaxed">
-              Your reliable zinc alloy perfume cap manufacturer with over 15 years
-              of experience. We specialize in custom design and high-quality
-              universal caps for global perfume brands.
+              {company.legalName} is a direct zamak and zinc alloy perfume cap
+              manufacturer with production, mold development, OEM/ODM support,
+              and export service for fragrance packaging buyers.
             </p>
             <div className="flex space-x-4">
               {socialIcons.map((Icon, i) => (
@@ -92,26 +93,30 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-gray-300">
               <li className="flex items-start space-x-2">
                 <span className="text-yellow-500 mt-0.5">&#x1f4cd;</span>
-                <span>No. 888 Industrial Road, Pudong New Area, Shanghai, China</span>
+                <span>{company.address}</span>
               </li>
               <li className="flex items-center space-x-2">
                 <span className="text-yellow-500">&#x1f4de;</span>
-                <span>+86 138 0000 0000</span>
+                <span>{company.primaryContact.name}: {company.primaryPhone}</span>
+              </li>
+              <li className="flex items-center space-x-2">
+                <span className="text-yellow-500">&#x1f4de;</span>
+                <span>{company.secondaryContact.name}: {company.secondaryContact.phone}</span>
               </li>
               <li className="flex items-center space-x-2">
                 <span className="text-yellow-500">&#x2709;&#xfe0f;</span>
-                <span>info@perfumecaps.com</span>
+                <span>{company.email}</span>
               </li>
               <li className="flex items-center space-x-2">
                 <span className="text-yellow-500">&#x1f550;</span>
-                <span>Mon - Sat: 9:00 AM - 6:00 PM</span>
+                <span>{company.workTime}</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="border-t border-gray-800 mt-12 pt-8 text-center text-sm text-gray-400">
-          <p>&copy; {new Date().getFullYear()} PerfumeCaps. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {company.legalName}. All rights reserved.</p>
         </div>
       </div>
     </footer>

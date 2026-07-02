@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Calendar, User, ArrowRight } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { listPublishedPosts } from "@/lib/db/posts";
+import { company } from "@/lib/company";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -60,7 +61,7 @@ export default async function BlogPage() {
   const blogSchema = {
     "@context": "https://schema.org",
     "@type": "Blog",
-    "name": "PerfumeCaps Blog",
+    "name": `${company.brandName} Blog`,
     "description": "Expert insights on perfume packaging trends, manufacturing innovations, and design inspiration.",
     "url": `${siteUrl}/blog`,
       "blogPost": posts.map((post) => ({
@@ -76,7 +77,7 @@ export default async function BlogPage() {
       "url": `${siteUrl}/blog/${post.slug}`,
       "publisher": {
         "@type": "Organization",
-        "name": "PerfumeCaps",
+        "name": company.legalName,
         "logo": {
           "@type": "ImageObject",
           "url": `${siteUrl}/images/logo.png`

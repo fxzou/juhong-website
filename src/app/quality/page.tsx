@@ -1,36 +1,35 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Shield, Award, Microscope, CheckCircle, Clock, Headphones, Package, Truck } from "lucide-react";
+import { company } from "@/lib/company";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
 export const metadata: Metadata = {
-  title: "Quality Control & Service Standards | ISO Certified Manufacturer",
+  title: "Quality Control & Service Standards | Zamak Perfume Caps",
   description:
-    "ISO 9001 certified quality control with comprehensive testing. Material excellence, production control, final inspection. 98% on-time delivery. SGS, REACH, RoHS compliant.",
+    `Quality control process for ${company.brandName} zamak perfume caps, including material checks, in-process inspection, surface finish control, final inspection, and export packaging verification.`,
   keywords: [
     "perfume cap quality control",
-    "ISO 9001 perfume cap manufacturer",
     "perfume cap testing",
     "quality assurance perfume caps",
-    "SGS certified perfume caps",
-    "REACH compliant perfume caps",
-    "RoHS compliant caps",
+    "zamak perfume cap inspection",
+    "zinc alloy cap quality",
   ],
   alternates: {
     canonical: "/quality",
   },
   openGraph: {
-    title: "Quality Control & Service Standards | ISO Certified",
+    title: "Quality Control & Service Standards | Zamak Perfume Caps",
     description:
-      "ISO 9001 certified quality control. Comprehensive testing, 98% on-time delivery. SGS, REACH, RoHS compliant.",
+      "Material checks, production control, surface finish inspection, final inspection, and export packaging verification.",
     url: `${siteUrl}/quality`,
     type: "website",
   },
   twitter: {
-    title: "Quality Control & Service Standards | ISO Certified",
+    title: "Quality Control & Service Standards | Zamak Perfume Caps",
     description:
-      "ISO 9001 certified quality control with comprehensive testing and 98% on-time delivery.",
+      "Quality control process for zamak and zinc alloy perfume caps.",
   },
 };
 
@@ -38,8 +37,8 @@ const standards = [
   {
     icon: Shield,
     title: "Material Excellence",
-    desc: "Premium zinc alloy sourced from certified suppliers with full traceability",
-    items: ["High-grade zinc alloy", "Certified suppliers", "Full material traceability", "Regular supplier audits"],
+    desc: "Zamak and zinc alloy material checked before production",
+    items: ["Material verification", "Supplier review", "Batch traceability", "Incoming inspection"],
   },
   {
     icon: Microscope,
@@ -62,13 +61,13 @@ const serviceSteps = [
   { icon: Truck, title: "On-Time Delivery", desc: "98% on-time delivery rate with real-time order tracking." },
 ];
 
-const certifications = [
-  { name: "ISO 9001:2015", desc: "Quality Management System" },
-  { name: "ISO 14001:2015", desc: "Environmental Management" },
-  { name: "SGS Certified", desc: "Material Safety Testing" },
-  { name: "REACH Compliant", desc: "EU Chemical Regulation" },
-  { name: "RoHS Compliant", desc: "Restriction of Hazardous Substances" },
-  { name: "BSCI Audited", desc: "Business Social Compliance" },
+const inspectionPoints = [
+  { name: "Material Check", desc: "Zamak and zinc alloy material verification before production" },
+  { name: "Mold Review", desc: "Mold condition, fit, and dimensional checks before sampling" },
+  { name: "Surface Finish Control", desc: "Color, plating, polishing, and coating appearance inspection" },
+  { name: "Assembly Check", desc: "Bottle fit, insert fit, closure feel, and functional inspection" },
+  { name: "Final QC", desc: "Visual and dimensional review before packing" },
+  { name: "Export Packing", desc: "Protective packaging for international shipping" },
 ];
 
 export default function QualityPage() {
@@ -87,10 +86,10 @@ export default function QualityPage() {
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "What quality certifications does PerfumeCaps hold?",
+        "name": `How does ${company.brandName} control perfume cap quality?`,
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "PerfumeCaps holds ISO 9001:2015 (Quality Management), ISO 14001:2015 (Environmental Management), SGS certification for material safety, and is REACH and RoHS compliant. We are also BSCI audited for social compliance."
+          "text": "Juhong controls zamak perfume cap quality through material checking, mold review, in-process inspection, surface finish control, assembly inspection, final QC, and export packaging verification."
         }
       },
       {
@@ -194,19 +193,19 @@ export default function QualityPage() {
         </div>
       </section>
 
-      {/* Certifications */}
+      {/* Inspection Standards */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
-              Certifications & Compliance
+              Inspection Standards
             </h2>
             <p className="text-xl text-gray-600">
-              Internationally recognized certifications that guarantee quality
+              Practical checks used to keep perfume cap orders consistent
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {certifications.map((c) => (
+            {inspectionPoints.map((c) => (
               <div
                 key={c.name}
                 className="flex items-center p-6 bg-gray-50 rounded-lg hover-lift"
@@ -250,7 +249,7 @@ export default function QualityPage() {
             <div className="relative h-80 rounded-lg overflow-hidden">
               <Image
                 src="/images/quality-control.jpg"
-                alt="PerfumeCaps quality control lab with testing equipment"
+                alt={`${company.brandName} perfume cap quality inspection process`}
                 fill
                 className="object-cover"
               />

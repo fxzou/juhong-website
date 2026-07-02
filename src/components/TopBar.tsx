@@ -1,4 +1,5 @@
 import { Phone, Mail } from "lucide-react";
+import { company } from "@/lib/company";
 
 export default function TopBar() {
   return (
@@ -7,15 +8,15 @@ export default function TopBar() {
         <div className="flex items-center space-x-6">
           <div className="flex items-center space-x-2">
             <Phone className="w-4 h-4" />
-            <span>+86 138 0000 0000</span>
+            <span>{company.primaryPhone}</span>
           </div>
           <div className="flex items-center space-x-2">
             <Mail className="w-4 h-4" />
-            <span>info@perfumecaps.com</span>
+            <span>{company.email}</span>
           </div>
         </div>
         <div className="text-gradient-gold font-medium hidden sm:block">
-          Professional Zinc Alloy Perfume Cap Manufacturer
+          {company.tagline}
         </div>
       </div>
     </div>

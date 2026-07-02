@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
+import { company } from "@/lib/company";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -25,13 +26,13 @@ export default function Header() {
         <div className="flex justify-between items-center py-4">
           <Link href="/" className="flex items-center space-x-3">
             <div className="w-12 h-12 gradient-gold rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-xl">PC</span>
+              <span className="text-white font-bold text-xl">JH</span>
             </div>
             <div>
               <h1 className="text-2xl font-display font-bold text-gray-900">
-                PerfumeCaps
+                {company.shortName}
               </h1>
-              <p className="text-sm text-gray-600">Premium Manufacturing</p>
+              <p className="text-sm text-gray-600">Zamak Perfume Caps</p>
             </div>
           </Link>
 

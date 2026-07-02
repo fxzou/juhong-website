@@ -5,6 +5,7 @@ import TopBar from "@/components/TopBar";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import StructuredData from "@/components/StructuredData";
+import { company } from "@/lib/company";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair" });
@@ -14,11 +15,11 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "PerfumeCaps - Premium Zinc Alloy Perfume Cap Manufacturer | OEM/ODM Services",
-    template: "%s | PerfumeCaps",
+    default: `${company.brandName} - Zamak Perfume Cap Manufacturer | OEM/ODM Services`,
+    template: `%s | ${company.brandName}`,
   },
   description:
-    "Professional zinc alloy perfume cap manufacturer with 15+ years experience. Custom design, OEM/ODM services, ISO certified. Serving 500+ global perfume brands.",
+    `${company.legalName} is a direct zamak and zinc alloy perfume cap manufacturer founded in ${company.foundingYear}. Custom design, mold development, and OEM/ODM service for global fragrance packaging buyers.`,
   keywords: [
     "perfume cap manufacturer",
     "zinc alloy perfume caps",
@@ -31,9 +32,9 @@ export const metadata: Metadata = {
     "metal perfume caps",
     "gold perfume caps",
   ],
-  authors: [{ name: "PerfumeCaps" }],
-  creator: "PerfumeCaps",
-  publisher: "PerfumeCaps",
+  authors: [{ name: company.legalName }],
+  creator: company.legalName,
+  publisher: company.legalName,
   robots: {
     index: true,
     follow: true,
@@ -56,24 +57,24 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteUrl,
-    siteName: "PerfumeCaps",
-    title: "PerfumeCaps - Premium Zinc Alloy Perfume Cap Manufacturer",
+    siteName: company.brandName,
+    title: `${company.brandName} - Zamak Perfume Cap Manufacturer`,
     description:
-      "Professional zinc alloy perfume cap manufacturer with 15+ years experience. Custom design, OEM/ODM services for global perfume brands.",
+      "Direct zamak and zinc alloy perfume cap manufacturer with OEM/ODM service, mold development, and export support.",
     images: [
       {
         url: "/images/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "PerfumeCaps - Premium Perfume Cap Manufacturer",
+        alt: `${company.brandName} - Zamak Perfume Cap Manufacturer`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PerfumeCaps - Premium Zinc Alloy Perfume Cap Manufacturer",
+    title: `${company.brandName} - Zamak Perfume Cap Manufacturer`,
     description:
-      "Professional zinc alloy perfume cap manufacturer with 15+ years experience. Custom design, OEM/ODM services.",
+      "Direct zamak and zinc alloy perfume cap manufacturer with custom OEM/ODM services.",
     images: ["/images/og-image.jpg"],
     creator: "@perfumecaps",
   },

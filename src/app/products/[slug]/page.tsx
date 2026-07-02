@@ -9,6 +9,7 @@ import {
   getPublishedProductBySlug,
   listPublishedProducts,
 } from "@/lib/db/products";
+import { company } from "@/lib/company";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -70,11 +71,11 @@ export default async function ProductDetailPage({
     category: product.category,
     brand: {
       "@type": "Brand",
-      name: "PerfumeCaps",
+      name: company.brandName,
     },
     manufacturer: {
       "@type": "Organization",
-      name: "PerfumeCaps",
+      name: company.legalName,
     },
     material: "Zinc Alloy",
     url: `${siteUrl}/products/${product.slug}`,

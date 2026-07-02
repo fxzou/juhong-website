@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { listPublishedProducts } from "@/lib/db/products";
+import { company } from "@/lib/company";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -60,11 +61,11 @@ export default async function ProductsPage() {
     "description": "Premium zinc alloy perfume caps available in custom and universal designs with various finishes including gold, silver, and custom plating.",
     "brand": {
       "@type": "Brand",
-      "name": "PerfumeCaps"
+      "name": company.brandName
     },
     "manufacturer": {
       "@type": "Organization",
-      "name": "PerfumeCaps"
+      "name": company.legalName
     },
     "category": "Perfume Packaging",
     "material": "Zinc Alloy",

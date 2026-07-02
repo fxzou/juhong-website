@@ -1,11 +1,12 @@
 import { MetadataRoute } from "next";
+import { company } from "@/lib/company";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "PerfumeCaps - Premium Zinc Alloy Perfume Cap Manufacturer",
-    short_name: "PerfumeCaps",
+    name: `${company.brandName} - Zamak Perfume Cap Manufacturer`,
+    short_name: company.shortName,
     description:
-      "Professional zinc alloy perfume cap manufacturer with 15+ years experience. Custom design, OEM/ODM services for global perfume brands.",
+      "Direct zamak and zinc alloy perfume cap manufacturer with custom design and OEM/ODM services for fragrance packaging buyers.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

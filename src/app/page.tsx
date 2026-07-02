@@ -4,13 +4,14 @@ import Image from "next/image";
 import { ArrowRight, Award, Users, Globe, Star } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { listPublishedProducts } from "@/lib/db/products";
+import { company } from "@/lib/company";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
 export const metadata: Metadata = {
-  title: "PerfumeCaps - Premium Zinc Alloy Perfume Cap Manufacturer | Custom OEM/ODM",
+  title: `${company.brandName} - Zamak Perfume Cap Manufacturer | Custom OEM/ODM`,
   description:
-    "Leading zinc alloy perfume cap manufacturer with 15+ years experience. Custom design, OEM/ODM services, ISO certified. 500+ global clients. Get free quote today!",
+    `${company.legalName} is a direct zamak and zinc alloy perfume cap manufacturer founded in ${company.foundingYear}. Custom molds, OEM/ODM service, existing cap molds, and export support.`,
   keywords: [
     "perfume cap manufacturer",
     "zinc alloy perfume caps",
@@ -25,46 +26,46 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "PerfumeCaps - Premium Zinc Alloy Perfume Cap Manufacturer",
+    title: `${company.brandName} - Zamak Perfume Cap Manufacturer`,
     description:
-      "Leading zinc alloy perfume cap manufacturer with 15+ years experience. Custom design, OEM/ODM services for global perfume brands.",
+      "Direct zamak and zinc alloy perfume cap manufacturer with mold development and OEM/ODM service for global fragrance packaging buyers.",
     url: siteUrl,
     images: [
       {
         url: "/images/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "PerfumeCaps - Premium Perfume Cap Manufacturer",
+        alt: `${company.brandName} - Zamak Perfume Cap Manufacturer`,
       },
     ],
   },
   twitter: {
-    title: "PerfumeCaps - Premium Zinc Alloy Perfume Cap Manufacturer",
+    title: `${company.brandName} - Zamak Perfume Cap Manufacturer`,
     description:
-      "Leading zinc alloy perfume cap manufacturer with 15+ years experience. Custom design, OEM/ODM services.",
+      "Direct zamak and zinc alloy perfume cap manufacturer with custom OEM/ODM service.",
   },
 };
 
 const features = [
   {
     icon: Award,
-    title: "15+ Years Experience",
-    desc: "Trusted by global perfume brands worldwide",
+    title: `${company.experienceYears} Manufacturing`,
+    desc: `Founded in ${company.foundingYear} with long-term metal product experience`,
   },
   {
     icon: Users,
-    title: "500+ Clients Served",
-    desc: "From startups to luxury brands",
+    title: `${company.customersServed} Customers Served`,
+    desc: "Supporting fragrance packaging buyers and brand projects",
   },
   {
     icon: Globe,
-    title: "Global Shipping",
-    desc: "Worldwide delivery with quality assurance",
+    title: `${company.exportShare} Export Business`,
+    desc: "Serving buyers across major global packaging markets",
   },
   {
     icon: Star,
-    title: "ISO Certified",
-    desc: "International quality standards",
+    title: `${company.moldLibrary} Existing Molds`,
+    desc: "Large mold library for faster samples and development",
   },
 ];
 
@@ -150,13 +151,14 @@ export default async function HomePage() {
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="space-y-8">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold text-white leading-tight">
-              Your Reliable
+              Direct Zamak
               <span className="block text-gradient-gold">Perfume Cap</span>
               Manufacturer
             </h1>
             <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-              Premium zinc alloy perfume caps with custom design services. Trusted
-              by global brands for over 15 years.
+              {company.legalName} manufactures premium zamak and zinc alloy
+              perfume caps with custom design, ready mold options, and OEM/ODM
+              export service.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Link
@@ -190,10 +192,11 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
-              Why Choose PerfumeCaps?
+              Why Choose {company.shortName}?
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Industry-leading expertise in zinc alloy perfume cap manufacturing
+              Direct factory support for zamak perfume caps, custom molds, surface
+              finishes, sampling, and export orders
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">

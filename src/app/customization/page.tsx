@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { PenTool, Palette, Box, CheckCircle, Truck, Wrench, Layers, Sparkles, Shield } from "lucide-react";
+import { company } from "@/lib/company";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -97,7 +98,7 @@ export default function CustomizationPage() {
     "description": "Comprehensive OEM/ODM customization services for zinc alloy perfume caps. From 3D design consultation to prototyping and full-scale production.",
     "provider": {
       "@type": "Organization",
-      "name": "PerfumeCaps",
+      "name": company.legalName,
       "url": siteUrl
     },
     "serviceType": "Manufacturing",
@@ -240,7 +241,7 @@ export default function CustomizationPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {["/images/project-1.jpg", "/images/project-2.jpg", "/images/project-3.jpg"].map((img, i) => (
               <div key={i} className="relative h-80 rounded-lg overflow-hidden shadow-luxury hover-lift">
-                <Image src={img} alt={`Custom perfume cap project ${i + 1} by PerfumeCaps`} fill className="object-cover" />
+                <Image src={img} alt={`Custom perfume cap project ${i + 1} by ${company.brandName}`} fill className="object-cover" />
               </div>
             ))}
           </div>

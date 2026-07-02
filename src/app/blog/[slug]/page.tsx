@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Calendar, User } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { getPublishedPostBySlug, listPublishedPosts } from "@/lib/db/posts";
+import { company } from "@/lib/company";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -73,7 +74,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
     url: `${siteUrl}/blog/${post.slug}`,
     publisher: {
       "@type": "Organization",
-      name: "PerfumeCaps",
+      name: company.legalName,
     },
   };
 

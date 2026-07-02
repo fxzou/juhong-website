@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Award, Users, Globe, Factory, Target, Heart, Zap, Shield } from "lucide-react";
+import { company } from "@/lib/company";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
 export const metadata: Metadata = {
-  title: "About Us - 15+ Years Perfume Cap Manufacturing Excellence",
+  title: `About ${company.legalName} - Zamak Perfume Cap Manufacturer`,
   description:
-    "Learn about PerfumeCaps' journey since 2009. ISO certified manufacturer with 500+ global clients, 50+ countries served, and 10M+ caps produced yearly. Discover our story, values, and achievements.",
+    `${company.legalName} is a direct zamak and zinc alloy perfume cap manufacturer founded in ${company.foundingYear}, serving global fragrance packaging buyers with mold development, OEM/ODM support, and export service.`,
   keywords: [
     "about perfumecaps",
     "perfume cap manufacturer history",
@@ -19,24 +20,24 @@ export const metadata: Metadata = {
     canonical: "/about",
   },
   openGraph: {
-    title: "About PerfumeCaps - 15+ Years of Manufacturing Excellence",
+    title: `About ${company.brandName} - Zamak Perfume Cap Manufacturing`,
     description:
-      "Founded in 2009, PerfumeCaps has grown into a leading zinc alloy perfume cap manufacturer serving 500+ global brands across 50+ countries.",
+      `Founded in ${company.foundingYear}, ${company.legalName} manufactures zamak perfume caps and serves buyers across ${company.mainMarkets}.`,
     url: `${siteUrl}/about`,
     type: "website",
   },
   twitter: {
-    title: "About PerfumeCaps - 15+ Years of Manufacturing Excellence",
+    title: `About ${company.brandName} - Zamak Perfume Cap Manufacturing`,
     description:
-      "Founded in 2009, serving 500+ global brands across 50+ countries with premium zinc alloy perfume caps.",
+      `Founded in ${company.foundingYear}, focused on zamak and zinc alloy perfume caps with OEM/ODM support.`,
   },
 };
 
 const stats = [
-  { icon: Award, value: "15+", label: "Years Experience" },
-  { icon: Users, value: "500+", label: "Global Clients" },
-  { icon: Globe, value: "50+", label: "Countries Served" },
-  { icon: Factory, value: "10M+", label: "Caps Produced Yearly" },
+  { icon: Award, value: company.experienceYears, label: "Years Manufacturing" },
+  { icon: Users, value: company.customersServed, label: "Customers Served" },
+  { icon: Globe, value: company.exportShare, label: "Export Share" },
+  { icon: Factory, value: company.moldLibrary, label: "Mold Library" },
 ];
 
 const values = [
@@ -47,12 +48,12 @@ const values = [
 ];
 
 const timeline = [
-  { year: "2009", title: "Company Founded", desc: "Started with a single production line and a dream." },
-  { year: "2012", title: "First Export Order", desc: "Expanded to international markets with our first European client." },
-  { year: "2015", title: "ISO 9001 Certified", desc: "Achieved international quality management certification." },
-  { year: "2018", title: "New Factory", desc: "Moved to a 20,000 sqm state-of-the-art facility." },
-  { year: "2021", title: "500th Client", desc: "Reached milestone of serving 500+ global brands." },
-  { year: "2024", title: "Industry Leader", desc: "Recognized as top zinc alloy perfume cap manufacturer." },
+  { year: "2004", title: "Juhong Founded", desc: "Started manufacturing high-quality hardware products in Guangdong." },
+  { year: "2009", title: "Perfume Cap Focus", desc: "Began supplying metal perfume cap components for fragrance packaging buyers." },
+  { year: "2014", title: "Export Growth", desc: "Expanded direct export service for overseas perfume cap and packaging customers." },
+  { year: "2022", title: "Jiangxi Packaging Base", desc: "Developed a dedicated packaging production base in Wanzai, Jiangxi." },
+  { year: "2024", title: "Mold Library Expansion", desc: "Built a large ready mold library to support faster sample and order development." },
+  { year: "Today", title: "Direct Manufacturer", desc: "Serving global buyers with zamak perfume caps, OEM/ODM service, and export support." },
 ];
 
 export default function AboutPage() {
@@ -76,11 +77,11 @@ export default function AboutPage() {
       <section className="pt-32 pb-20 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl md:text-5xl font-display font-bold mb-6">
-            About <span className="text-gradient-gold">PerfumeCaps</span>
+            About <span className="text-gradient-gold">{company.shortName}</span>
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            Your trusted partner in premium zinc alloy perfume cap manufacturing,
-            delivering excellence for over 15 years to global perfume brands.
+            Direct manufacturer of zamak and zinc alloy perfume caps for fragrance
+            brands, packaging buyers, and OEM/ODM projects worldwide.
           </p>
         </div>
       </section>
@@ -95,28 +96,29 @@ export default function AboutPage() {
               </h2>
               <div className="space-y-4 text-gray-600 leading-relaxed">
                 <p>
-                  Founded in 2009, PerfumeCaps began as a small family business with
-                  a vision to create the finest zinc alloy perfume caps in the
-                  industry. What started with a single production line has grown into
-                  a state-of-the-art manufacturing facility serving clients worldwide.
+                  {company.legalName} was founded in {company.foundingYear} and has
+                  developed from a hardware manufacturer into a focused supplier of
+                  high-end zamak perfume caps, zinc alloy lids, and fragrance
+                  packaging accessories.
                 </p>
                 <p>
-                  Our commitment to quality, innovation, and customer satisfaction
-                  has made us the preferred choice for luxury perfume brands, emerging
-                  fragrance companies, and private label manufacturers across 50+
-                  countries.
+                  The company serves buyers in {company.mainMarkets}. Its team of
+                  {company.employeeCount} people supports mold development, sampling,
+                  finishing, quality inspection, and export coordination for custom
+                  perfume cap projects.
                 </p>
                 <p>
-                  Today, we combine traditional craftsmanship with cutting-edge
-                  technology to deliver perfume caps that not only meet but exceed
-                  international quality standards.
+                  With a large ready mold library, including {company.moldLibrary}
+                  existing perfume cap mold options, Juhong helps customers shorten
+                  development time while still supporting fully customized OEM/ODM
+                  designs.
                 </p>
               </div>
             </div>
             <div className="relative h-96 rounded-lg overflow-hidden shadow-luxury">
               <Image
                 src="/images/about-factory.jpg"
-                alt="PerfumeCaps factory and manufacturing facility in Shanghai, China"
+                alt={`${company.legalName} perfume cap manufacturing facility in China`}
                 fill
                 className="object-cover"
               />
