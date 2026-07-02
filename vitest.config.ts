@@ -1,10 +1,16 @@
 import { defineConfig } from "vitest/config";
 
+const srcPath = new URL("./src", import.meta.url).pathname;
+const serverOnlyStubPath = new URL(
+  "./src/test/server-only.ts",
+  import.meta.url,
+).pathname;
+
 export default defineConfig({
   resolve: {
     alias: {
-      "@": "/home/fxzou/web-site/perfumecaps/.worktrees/trade-site-backend/src",
-      "server-only": "/home/fxzou/web-site/perfumecaps/.worktrees/trade-site-backend/src/test/server-only.ts",
+      "@": srcPath,
+      "server-only": serverOnlyStubPath,
     },
   },
   test: {

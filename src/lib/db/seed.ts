@@ -223,7 +223,7 @@ export async function seedInitialContent(db: DbAdapter) {
 
   for (const product of initialProducts) {
     if (!existingSlugs.has(product.slug)) {
-      await createProduct(db, product);
+      await createSeedProduct(db, product);
     }
   }
 
@@ -232,7 +232,31 @@ export async function seedInitialContent(db: DbAdapter) {
 
   for (const post of initialPosts) {
     if (!existingPostSlugs.has(post.slug)) {
-      await createPost(db, post);
+      await createSeedPost(db, post);
     }
   }
+}
+
+async function createSeedProduct(db: DbAdapter, product: ProductInput) {
+  try {
+    await createProduct(db, product);
+  } catch (error) {
+    if (!isDuplicateSlugError(error)) {
+      throw error;
+    }
+  }
+}
+
+async function createSeedPost(db: DbAdapter, post: PostInput) {
+  try {
+    await createPost(db, post);
+  } catch (error) {
+    if (!isDuplicateSlugError(error)) {
+      throw error;
+    }
+  }
+}
+
+function isDuplicateSlugError(error: unknown) {
+  return error instanceof Error && error.message.includes("slug");
 }
