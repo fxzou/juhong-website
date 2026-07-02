@@ -1,10 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import {
-  initialInquiryFormState,
-  submitInquiryAction,
-} from "@/app/actions/inquiries";
+import { submitInquiryAction, type InquiryFormState } from "@/app/actions/inquiries";
+
+const initialInquiryFormState: InquiryFormState = {
+  ok: false,
+  message: "",
+};
 
 type InquiryFormProps = {
   sourcePath: string;

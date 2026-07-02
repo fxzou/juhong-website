@@ -21,3 +21,11 @@ describe("formDataToInquiryInput", () => {
     });
   });
 });
+
+describe("submitInquiryAction exports", () => {
+  test("only exports async server actions at runtime", async () => {
+    const exports = await import("./inquiries");
+
+    expect(Object.keys(exports)).toEqual(["submitInquiryAction"]);
+  });
+});

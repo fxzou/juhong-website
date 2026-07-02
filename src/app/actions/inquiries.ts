@@ -12,11 +12,6 @@ export type InquiryFormState = {
   errors?: Record<string, string[] | undefined>;
 };
 
-export const initialInquiryFormState: InquiryFormState = {
-  ok: false,
-  message: "",
-};
-
 export async function submitInquiryAction(
   _state: InquiryFormState,
   formData: FormData,
