@@ -1,6 +1,11 @@
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "server-only": "/home/fxzou/web-site/perfumecaps/.worktrees/trade-site-backend/src/test/server-only.ts",
+    },
+  },
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
