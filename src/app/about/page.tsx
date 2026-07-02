@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Award, Users, Globe, Factory, Target, Heart, Zap, Shield } from "lucide-react";
 import { company } from "@/lib/company";
+import { factoryImages } from "@/lib/factory-content";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -74,8 +75,12 @@ export default function AboutPage() {
       />
 
       {/* Hero */}
-      <section className="pt-32 pb-20 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="relative overflow-hidden bg-gradient-to-br from-gray-950 to-gray-800 pt-32 pb-20 text-white">
+        <div className="absolute inset-0 opacity-25">
+          <Image src={factoryImages.park} alt={`${company.shortName} factory park`} fill className="object-cover" />
+        </div>
+        <div className="absolute inset-0 bg-black/55" />
+        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-display font-bold mb-6">
             About <span className="text-gradient-gold">{company.shortName}</span>
           </h1>
@@ -87,7 +92,7 @@ export default function AboutPage() {
       </section>
 
       {/* Our Story */}
-      <section className="py-20 bg-white">
+      <section className="py-16 bg-white sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
@@ -115,13 +120,33 @@ export default function AboutPage() {
                 </p>
               </div>
             </div>
-            <div className="relative h-96 rounded-lg overflow-hidden shadow-luxury">
-              <Image
-                src="/images/about-factory.jpg"
-                alt={`${company.legalName} perfume cap manufacturing facility in China`}
-                fill
-                className="object-cover"
-              />
+            <div className="grid gap-4">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg shadow-luxury">
+                <Image
+                  src={factoryImages.parkNamed}
+                  alt={`${company.legalName} factory park with company signage`}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-gray-100">
+                  <Image
+                    src={factoryImages.manager}
+                    alt={`${company.shortName} factory management team`}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-gray-100">
+                  <Image
+                    src={factoryImages.workshop}
+                    alt={`${company.shortName} perfume cap production workshop`}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>

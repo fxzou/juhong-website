@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Shield, Award, Microscope, CheckCircle, Clock, Headphones, Package, Truck } from "lucide-react";
 import { company } from "@/lib/company";
+import { factoryImages } from "@/lib/factory-content";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -57,8 +58,8 @@ const standards = [
 const serviceSteps = [
   { icon: Clock, title: "Quick Response", desc: "We respond to all inquiries within 24 hours with detailed quotations." },
   { icon: Headphones, title: "Dedicated Support", desc: "Each client gets a dedicated account manager for personalized service." },
-  { icon: Package, title: "Flexible MOQ", desc: "We accommodate both small trial orders and large production runs." },
-  { icon: Truck, title: "On-Time Delivery", desc: "98% on-time delivery rate with real-time order tracking." },
+  { icon: Package, title: "Flexible Order Support", desc: "We support standard mold orders, samples, and custom production planning." },
+  { icon: Truck, title: "Export Coordination", desc: "Protective packing and shipment coordination for international perfume packaging orders." },
 ];
 
 const inspectionPoints = [
@@ -97,15 +98,15 @@ export default function QualityPage() {
         "name": "What quality testing do you perform on perfume caps?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We perform CMM dimensional inspection, salt spray testing (48+ hours), adhesion testing for coatings, and torque testing for closures. Every cap undergoes visual inspection, functional testing, durability testing, and packaging verification before shipment."
+          "text": "We check material batches, mold condition, appearance, dimensions, surface finish, bottle fit, assembly feel, and export packaging before shipment. Additional finish or functional tests can be arranged according to order requirements."
         }
       },
       {
         "@type": "Question",
-        "name": "What is your defective rate?",
+        "name": "Can you inspect custom perfume cap requirements?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Our defective rate is below 0.1%. We maintain this through rigorous quality control at every production stage, from material sourcing to final inspection before shipment."
+          "text": "Yes. For OEM and ODM perfume cap projects, we can inspect dimensions, finish samples, insert fit, bottle matching, packaging protection, and buyer-defined inspection criteria before mass production and shipment."
         }
       }
     ]
@@ -123,33 +124,43 @@ export default function QualityPage() {
       />
 
       {/* Hero */}
-      <section className="pt-32 pb-20 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="relative overflow-hidden bg-gradient-to-br from-gray-950 to-gray-800 pt-32 pb-20 text-white">
+        <div className="absolute inset-0 opacity-30">
+          <Image
+            src={factoryImages.quality}
+            alt={`${company.shortName} quality inspection department`}
+            fill
+            className="object-cover"
+            priority
+          />
+        </div>
+        <div className="absolute inset-0 bg-black/65" />
+        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-display font-bold mb-6">
             Quality <span className="text-gradient-gold">& Service</span> Excellence
           </h1>
           <p className="text-xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-            Uncompromising quality standards and exceptional service that have made
-            us the trusted choice for global perfume brands.
+            Practical inspection, production follow-up, and export packing support
+            for consistent zamak perfume cap orders.
           </p>
         </div>
       </section>
 
       {/* Quality Standards */}
-      <section className="py-20 bg-white">
+      <section className="bg-white py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
               Our Quality Standards
             </h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Every cap meets the highest international quality and safety standards
+              Practical checks for material, mold fit, surface finish, assembly, and export packing
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {standards.map((s) => (
-              <div key={s.title} className="bg-gray-50 p-8 rounded-lg hover-lift">
-                <div className="w-16 h-16 gradient-gold rounded-full flex items-center justify-center mx-auto mb-6 text-white">
+              <div key={s.title} className="rounded-lg border border-gray-200 bg-white p-8 shadow-sm hover-lift">
+                <div className="w-16 h-16 gradient-gold rounded-lg flex items-center justify-center mx-auto mb-6 text-white">
                   <s.icon className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-semibold text-gray-900 mb-4 text-center">{s.title}</h3>
@@ -169,7 +180,7 @@ export default function QualityPage() {
       </section>
 
       {/* Service Promise */}
-      <section className="py-20 bg-gray-50">
+      <section className="bg-gray-50 py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
@@ -181,8 +192,8 @@ export default function QualityPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {serviceSteps.map((s) => (
-              <div key={s.title} className="text-center p-6 bg-white rounded-lg shadow-lg hover-lift">
-                <div className="w-12 h-12 gradient-gold rounded-full flex items-center justify-center mx-auto mb-4 text-white">
+              <div key={s.title} className="text-center p-6 bg-white rounded-lg border border-gray-100 shadow-sm hover-lift">
+                <div className="w-12 h-12 gradient-gold rounded-lg flex items-center justify-center mx-auto mb-4 text-white">
                   <s.icon className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">{s.title}</h3>
@@ -194,7 +205,7 @@ export default function QualityPage() {
       </section>
 
       {/* Inspection Standards */}
-      <section className="py-20 bg-white">
+      <section className="bg-white py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
@@ -208,9 +219,9 @@ export default function QualityPage() {
             {inspectionPoints.map((c) => (
               <div
                 key={c.name}
-                className="flex items-center p-6 bg-gray-50 rounded-lg hover-lift"
+                className="flex items-start rounded-lg border border-gray-200 bg-white p-6 shadow-sm hover-lift"
               >
-                <div className="w-12 h-12 gradient-gold rounded-full flex items-center justify-center mr-4 text-white flex-shrink-0">
+                <div className="w-12 h-12 gradient-gold rounded-lg flex items-center justify-center mr-4 text-white flex-shrink-0">
                   <Award className="w-6 h-6" />
                 </div>
                 <div>
@@ -224,7 +235,7 @@ export default function QualityPage() {
       </section>
 
       {/* QC Image */}
-      <section className="py-20 bg-gray-900 text-white">
+      <section className="bg-gray-900 py-16 text-white sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
@@ -232,13 +243,13 @@ export default function QualityPage() {
                 Quality Control <span className="text-gradient-gold">In Action</span>
               </h2>
               <p className="text-gray-300 leading-relaxed mb-6">
-                Our state-of-the-art quality control lab is equipped with advanced
-                testing instruments to ensure every cap meets our exacting standards.
-                From material composition analysis to final dimensional checks, we
-                leave nothing to chance.
+                Quality control is built into material receiving, mold review,
+                die-casting, surface treatment, assembly, and packing. The goal is
+                to keep the visible details of zamak perfume caps consistent across
+                samples, approval pieces, and bulk shipments.
               </p>
               <ul className="space-y-3">
-                {["CMM dimensional inspection", "Salt spray testing (48+ hours)", "Adhesion testing for coatings", "Torque testing for closures"].map((item) => (
+                {["Incoming zamak material checks", "Mold and dimensional review", "Surface finish and color inspection", "Bottle fit and export packing checks"].map((item) => (
                   <li key={item} className="flex items-center text-gray-300">
                     <CheckCircle className="w-5 h-5 text-yellow-500 mr-3 flex-shrink-0" />
                     {item}
@@ -246,9 +257,9 @@ export default function QualityPage() {
                 ))}
               </ul>
             </div>
-            <div className="relative h-80 rounded-lg overflow-hidden">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-gray-800 shadow-luxury">
               <Image
-                src="/images/quality-control.jpg"
+                src={factoryImages.quality}
                 alt={`${company.brandName} perfume cap quality inspection process`}
                 fill
                 className="object-cover"

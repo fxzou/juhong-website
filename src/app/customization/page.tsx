@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PenTool, Palette, Box, CheckCircle, Truck, Wrench, Layers, Sparkles, Shield } from "lucide-react";
 import { company } from "@/lib/company";
+import { factoryImages, factoryShowcase } from "@/lib/factory-content";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -43,6 +44,7 @@ const steps = [
     duration: "3-5 days",
     desc: "Share your vision with our design team. We'll create detailed 3D renderings and technical drawings based on your requirements.",
     items: ["Initial concept discussion", "3D modeling and visualization", "Material selection guidance"],
+    image: factoryImages.moldMachine,
   },
   {
     icon: Palette,
@@ -50,13 +52,15 @@ const steps = [
     duration: "7-10 days",
     desc: "We create physical prototypes using CNC machining and 3D printing to validate design, fit, and finish.",
     items: ["CNC machined prototypes", "Fit testing on bottles", "Finish samples for approval"],
+    image: factoryImages.moldWorkshop,
   },
   {
     icon: CheckCircle,
     title: "Sample Approval",
     duration: "3-5 days",
-    desc: "Review and approve the final samples. We refine every detail until you're 100% satisfied.",
+    desc: "Review and approve the final samples. We refine visible details, bottle fit, and finish before moving into bulk production.",
     items: ["Quality inspection", "Client review & feedback", "Final adjustments"],
+    image: factoryImages.quality,
   },
   {
     icon: Wrench,
@@ -64,6 +68,7 @@ const steps = [
     duration: "15-30 days",
     desc: "Full-scale production with rigorous quality control at every stage.",
     items: ["Die casting & machining", "Surface treatment", "Assembly & finishing"],
+    image: factoryImages.dieCasting,
   },
   {
     icon: Truck,
@@ -71,6 +76,7 @@ const steps = [
     duration: "5-15 days",
     desc: "Careful packaging and worldwide shipping with full tracking and insurance.",
     items: ["Protective packaging", "Worldwide shipping", "Tracking & insurance"],
+    image: factoryImages.workshop,
   },
 ];
 
@@ -126,8 +132,12 @@ export default function CustomizationPage() {
       />
 
       {/* Hero */}
-      <section className="pt-32 pb-20 bg-gradient-to-br from-gray-900 to-gray-800 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="relative overflow-hidden bg-gradient-to-br from-gray-950 to-gray-800 pt-32 pb-20 text-white">
+        <div className="absolute inset-0 opacity-25">
+          <Image src={factoryImages.moldLibrary} alt="Juhong perfume cap mold library" fill className="object-cover" />
+        </div>
+        <div className="absolute inset-0 bg-black/60" />
+        <div className="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <h1 className="text-4xl md:text-5xl font-display font-bold mb-6">
             Custom <span className="text-gradient-gold">Perfume Cap</span> Design
           </h1>
@@ -148,7 +158,7 @@ export default function CustomizationPage() {
       </section>
 
       {/* Process */}
-      <section className="py-20 bg-white">
+      <section className="py-16 bg-white sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
@@ -186,9 +196,17 @@ export default function CustomizationPage() {
                     </ul>
                   </div>
                 </div>
-                <div className="flex-1 flex items-center justify-center">
-                  <div className="w-24 h-24 gradient-gold rounded-full flex items-center justify-center text-white text-3xl font-bold font-display">
-                    {i + 1}
+                <div className="flex-1">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-gray-100 shadow-luxury">
+                    <Image
+                      src={step.image}
+                      alt={`${step.title} for custom zamak perfume caps`}
+                      fill
+                      className="object-cover"
+                    />
+                    <div className="absolute left-4 top-4 flex h-12 w-12 items-center justify-center rounded-full text-xl font-bold text-white gradient-gold">
+                      {i + 1}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -234,15 +252,28 @@ export default function CustomizationPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
-              Recent Custom Projects
+              Factory Support for Custom Projects
             </h2>
-            <p className="text-xl text-gray-600">A glimpse of our latest work</p>
+            <p className="text-xl text-gray-600">
+              Mold, production, and inspection departments behind perfume cap development
+            </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {["/images/project-1.jpg", "/images/project-2.jpg", "/images/project-3.jpg"].map((img, i) => (
-              <div key={i} className="relative h-80 rounded-lg overflow-hidden shadow-luxury hover-lift">
-                <Image src={img} alt={`Custom perfume cap project ${i + 1} by ${company.brandName}`} fill className="object-cover" />
-              </div>
+            {factoryShowcase.map((item) => (
+              <article key={item.title} className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm hover-lift">
+                <div className="relative aspect-[4/3] bg-gray-100">
+                  <Image
+                    src={item.image}
+                    alt={`${item.title} for custom perfume cap projects`}
+                    fill
+                    className="object-cover"
+                  />
+                </div>
+                <div className="p-5">
+                  <h3 className="text-lg font-semibold text-gray-900">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-gray-600">{item.text}</p>
+                </div>
+              </article>
             ))}
           </div>
         </div>

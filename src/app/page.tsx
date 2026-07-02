@@ -5,6 +5,7 @@ import { ArrowRight, Award, Users, Globe, Star } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { listPublishedProducts } from "@/lib/db/products";
 import { company } from "@/lib/company";
+import { factoryCapabilities, factoryImages } from "@/lib/factory-content";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -103,7 +104,7 @@ export default async function HomePage() {
         "name": "How long does it take to produce custom perfume caps?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Sample production takes 7-10 days, and bulk production takes 15-30 days depending on complexity and quantity. We maintain a 98% on-time delivery rate."
+          "text": "Sample production usually takes 7-10 days, and bulk production usually takes 15-30 days depending on mold complexity, surface finish, quantity, and packaging requirements."
         }
       },
       {
@@ -127,7 +128,7 @@ export default async function HomePage() {
         "name": "Can I get free samples before placing an order?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, we offer a free sample program where you can request up to 3 free samples to test quality before placing an order. Contact us to request your free samples."
+          "text": "Standard sample and existing mold options can be discussed before placing an order. Contact us with your bottle details, cap size, finish requirements, and target quantity so we can recommend a suitable sample plan."
         }
       }
     ]
@@ -145,50 +146,72 @@ export default async function HomePage() {
       />
 
       {/* Hero */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
-        <div className="absolute inset-0 bg-black/40" />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="space-y-8">
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-display font-bold text-white leading-tight">
-              Direct Zamak
-              <span className="block text-gradient-gold">Perfume Cap</span>
-              Manufacturer
-            </h1>
-            <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto leading-relaxed">
-              {company.legalName} manufactures premium zamak and zinc alloy
-              perfume caps with custom design, ready mold options, and OEM/ODM
-              export service.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+      <section className="relative min-h-[760px] overflow-hidden bg-neutral-950 text-white sm:min-h-[720px]">
+        <div className="absolute inset-0">
+          <Image
+            src={factoryImages.parkNamed}
+            alt={`${company.legalName} factory park for perfume cap manufacturing`}
+            fill
+            className="object-cover opacity-55"
+            priority
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,10,10,0.92),rgba(10,10,10,0.72),rgba(10,10,10,0.35))]" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-neutral-950 to-transparent" />
+        </div>
+        <div className="relative z-10 mx-auto flex min-h-[760px] max-w-7xl items-center px-4 py-24 sm:min-h-[720px] sm:px-6 lg:px-8">
+          <div className="max-w-3xl space-y-8">
+            <div className="flex flex-wrap gap-2">
+              {["Direct Factory", "Zamak Caps", "OEM/ODM", "Export Support"].map((item) => (
+                <span key={item} className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-yellow-100 backdrop-blur">
+                  {item}
+                </span>
+              ))}
+            </div>
+            <div className="space-y-5">
+              <h1 className="font-display text-4xl font-bold leading-tight sm:text-5xl lg:text-7xl">
+                Direct Zamak
+                <span className="block text-gradient-gold">Perfume Cap</span>
+                Manufacturer
+              </h1>
+              <p className="max-w-2xl text-lg leading-8 text-gray-200 sm:text-xl">
+                {company.legalName} manufactures premium zamak and zinc alloy
+                perfume caps with ready mold options, custom design, finishing,
+                inspection, and export service.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                [company.experienceYears, "Manufacturing"],
+                [company.moldLibrary, "Mold Options"],
+                [company.customersServed, "Customers"],
+                [company.exportShare, "Export Share"],
+              ].map(([value, label]) => (
+                <div key={label} className="rounded-lg border border-white/15 bg-black/30 p-3 backdrop-blur">
+                  <div className="text-2xl font-bold text-yellow-300">{value}</div>
+                  <div className="text-xs uppercase tracking-wide text-gray-300">{label}</div>
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/contact"
-                className="gradient-gold text-white px-8 py-4 rounded-md text-lg font-medium hover:opacity-90 transition-opacity inline-flex items-center"
+                className="inline-flex items-center justify-center rounded-md px-6 py-3 text-base font-semibold text-white transition-opacity hover:opacity-90 gradient-gold"
               >
-                Get Free Quote <ArrowRight className="ml-2 w-5 h-5" />
+                Get Factory Quote <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
               <Link
-                href="/contact"
-                className="border border-white text-white hover:bg-white hover:text-black px-8 py-4 rounded-md text-lg font-medium transition-colors"
+                href="/customization"
+                className="inline-flex items-center justify-center rounded-md border border-white/70 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-white hover:text-black"
               >
-                Request Samples
+                View Custom Process
               </Link>
             </div>
           </div>
         </div>
-        <div className="absolute bottom-0 right-0 w-1/2 h-1/2 opacity-20">
-          <Image
-            src="/images/hero-perfume.jpg"
-            alt="Premium zinc alloy perfume caps manufacturing facility"
-            fill
-            className="object-cover"
-            priority
-          />
-        </div>
       </section>
 
       {/* Why Choose Us */}
-      <section className="py-20 bg-white">
+      <section className="bg-white py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
@@ -201,8 +224,8 @@ export default async function HomePage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {features.map((f) => (
-              <div key={f.title} className="text-center p-6 rounded-lg hover-lift">
-                <div className="w-16 h-16 gradient-gold rounded-full flex items-center justify-center mx-auto mb-4 text-white">
+              <div key={f.title} className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm hover-lift">
+                <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-lg text-white gradient-gold">
                   <f.icon className="w-8 h-8" />
                 </div>
                 <h3 className="text-xl font-semibold text-gray-900 mb-2">{f.title}</h3>
@@ -213,8 +236,45 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Factory Capabilities */}
+      <section className="bg-neutral-950 py-16 text-white sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-12 grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+            <div>
+              <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-yellow-400">
+                Factory Capability
+              </p>
+              <h2 className="font-display text-3xl font-bold sm:text-4xl">
+                From raw zamak material to finished fragrance packaging caps
+              </h2>
+            </div>
+            <p className="text-base leading-7 text-gray-300 sm:text-lg">
+              Real production departments support mold making, die casting,
+              polishing, surface preparation, quality inspection, and export
+              packing for perfume cap orders.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {factoryCapabilities.map((item) => (
+              <article key={item.title} className="overflow-hidden rounded-lg border border-white/10 bg-white/[0.04]">
+                <div className="relative aspect-[4/3] bg-neutral-800">
+                  <Image src={item.image} alt={item.title} fill className="object-cover" />
+                </div>
+                <div className="p-5">
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-md bg-yellow-500 text-black">
+                    <item.icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-lg font-semibold">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-gray-300">{item.text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Featured Products */}
-      <section className="py-20 bg-gray-50">
+      <section className="py-16 bg-gray-50 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">
@@ -228,9 +288,9 @@ export default async function HomePage() {
             {products.map((p) => (
               <div
                 key={p.slug}
-                className="bg-white rounded-lg shadow-luxury overflow-hidden hover-lift"
+                className="bg-white rounded-lg shadow-luxury overflow-hidden hover-lift border border-gray-100"
               >
-                <div className="h-64 bg-gray-200 relative">
+                <div className="aspect-[4/3] bg-gray-200 relative">
                   <Image
                     src={p.mainImage || "/images/product-luxury.jpg"}
                     alt={p.title}
