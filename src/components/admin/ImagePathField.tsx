@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import { uploadImageAction } from "@/app/admin/actions/uploads";
+import { uploadImageAction } from "@/app/juhong-ops/actions/uploads";
 
 type ImagePathFieldProps = {
   label: string;

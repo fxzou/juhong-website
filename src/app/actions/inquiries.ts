@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { adminPath } from "@/lib/admin/paths";
 import { createInquiry } from "@/lib/db/inquiries";
 import { getDb } from "@/lib/db";
 import { formDataToInquiryInput } from "@/lib/actions/inquiry-form";
@@ -28,8 +29,8 @@ export async function submitInquiryAction(
 
   const db = await getDb();
   await createInquiry(db, parsed.data);
-  revalidatePath("/admin");
-  revalidatePath("/admin/inquiries");
+  revalidatePath(adminPath());
+  revalidatePath(adminPath("/inquiries"));
 
   return {
     ok: true,

@@ -2,8 +2,9 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { adminPath } from "@/lib/admin/paths";
 import type { Post } from "@/lib/db/types";
-import type { PostFormState } from "@/app/admin/actions/posts";
+import type { PostFormState } from "@/app/juhong-ops/actions/posts";
 import ImagePathField from "./ImagePathField";
 
 type PostFormProps = {
@@ -16,7 +17,7 @@ export default function PostForm({ post, action, submitLabel }: PostFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
 
   return (
-    <form action={formAction} className="space-y-6 rounded-lg border border-gray-200 bg-white p-6">
+    <form action={formAction} className="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Field
           label="Title"
@@ -89,11 +90,11 @@ export default function PostForm({ post, action, submitLabel }: PostFormProps) {
         <button
           type="submit"
           disabled={pending}
-          className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-60"
+          className="rounded-md bg-slate-950 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
         >
           {pending ? "Saving..." : submitLabel}
         </button>
-        <Link href="/admin/blog" className="text-sm font-medium text-gray-600 hover:text-gray-900">
+        <Link href={adminPath("/blog")} className="text-sm font-medium text-slate-600 hover:text-slate-950">
           Cancel
         </Link>
       </div>

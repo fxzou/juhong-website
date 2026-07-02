@@ -3,8 +3,10 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { adminPath } from "@/lib/admin/paths";
 
 export const ADMIN_SESSION_COOKIE = "perfumecaps_admin";
+export const DEFAULT_ADMIN_USERNAME = "fxzouv";
 
 function getSecret() {
   const secret = process.env.AUTH_SECRET;
@@ -19,8 +21,10 @@ function sign(payload: string) {
 }
 
 export function verifyAdminCredentials(username: string, password: string) {
+  const expectedUsername = process.env.ADMIN_USERNAME || DEFAULT_ADMIN_USERNAME;
+
   return (
-    username === process.env.ADMIN_USERNAME &&
+    username === expectedUsername &&
     password === process.env.ADMIN_PASSWORD
   );
 }
@@ -70,7 +74,7 @@ export async function getAdminSession() {
 export async function requireAdmin() {
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login");
+    redirect(adminPath("/login"));
   }
 
   return session;
