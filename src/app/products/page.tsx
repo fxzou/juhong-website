@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
+import { getDb } from "@/lib/db";
+import { listPublishedProducts } from "@/lib/db/products";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -37,47 +39,10 @@ export const metadata: Metadata = {
   },
 };
 
-const categories = [
-  {
-    name: "Luxury Custom Caps",
-    desc: "Bespoke designs crafted to match your brand identity. Choose from unlimited shapes, finishes, and decorative options.",
-    img: "/images/product-luxury.jpg",
-    features: ["Custom shapes & designs", "Premium plating options", "Logo embossing", "Hand-finished details"],
-  },
-  {
-    name: "Universal Classic Caps",
-    desc: "Ready-to-ship standard designs compatible with most perfume bottle necks. Quick delivery and competitive pricing.",
-    img: "/images/product-universal.jpg",
-    features: ["Standard sizes available", "Quick lead times", "Competitive pricing", "Consistent quality"],
-  },
-  {
-    name: "Premium Finishes",
-    desc: "Elevate your product with our range of premium surface finishes including gold, silver, rose gold, and custom colors.",
-    img: "/images/product-finishes.jpg",
-    features: ["Gold & silver plating", "Rose gold & copper", "Matte & glossy finishes", "Custom color matching"],
-  },
-  {
-    name: "Crystal & Glass Accent Caps",
-    desc: "Combine zinc alloy with crystal or glass elements for a truly luxurious presentation that stands out on any shelf.",
-    img: "/images/product-crystal.jpg",
-    features: ["Swarovski crystals", "Hand-set stones", "Glass inlays", "Mixed material designs"],
-  },
-  {
-    name: "Magnetic Closure Caps",
-    desc: "Innovative magnetic closure mechanisms for a satisfying user experience and secure bottle sealing.",
-    img: "/images/product-magnetic.jpg",
-    features: ["Precision magnets", "Smooth operation", "Secure closure", "Premium feel"],
-  },
-  {
-    name: "Eco-Friendly Options",
-    desc: "Sustainable manufacturing processes and recycled zinc alloy options for environmentally conscious brands.",
-    img: "/images/product-eco.jpg",
-    features: ["Recycled materials", "Eco-friendly plating", "Sustainable packaging", "Carbon-neutral options"],
-  },
-];
-
-export default function ProductsPage() {
+export default async function ProductsPage() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
+  const db = await getDb();
+  const products = await listPublishedProducts(db);
 
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -151,30 +116,35 @@ export default function ProductsPage() {
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {categories.map((cat) => (
+            {products.map((product) => (
               <article
-                key={cat.name}
+                key={product.slug}
                 className="bg-white rounded-lg shadow-luxury overflow-hidden hover-lift border border-gray-100"
               >
                 <div className="h-64 bg-gray-200 relative">
-                  <Image src={cat.img} alt={cat.name} fill className="object-cover" />
+                  <Image
+                    src={product.mainImage || "/images/product-luxury.jpg"}
+                    alt={product.title}
+                    fill
+                    className="object-cover"
+                  />
                 </div>
                 <div className="p-6">
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{cat.name}</h3>
-                  <p className="text-gray-600 mb-4 text-sm">{cat.desc}</p>
+                  <h3 className="text-xl font-semibold text-gray-900 mb-2">{product.title}</h3>
+                  <p className="text-gray-600 mb-4 text-sm">{product.summary}</p>
                   <ul className="space-y-2 mb-4">
-                    {cat.features.map((f) => (
-                      <li key={f} className="flex items-center text-sm text-gray-600">
+                    {product.specifications.slice(0, 4).map((spec) => (
+                      <li key={`${product.slug}-${spec.label}`} className="flex items-center text-sm text-gray-600">
                         <span className="w-1.5 h-1.5 bg-yellow-500 rounded-full mr-2 flex-shrink-0" />
-                        {f}
+                        {spec.label}: {spec.value}
                       </li>
                     ))}
                   </ul>
                   <Link
-                    href="/contact"
+                    href={`/products/${product.slug}`}
                     className="block w-full text-center gradient-gold text-white py-2 rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
                   >
-                    Send Inquiry
+                    View Details
                   </Link>
                 </div>
               </article>

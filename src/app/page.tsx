@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Award, Users, Globe, Star } from "lucide-react";
+import { getDb } from "@/lib/db";
+import { listPublishedProducts } from "@/lib/db/products";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -66,13 +68,10 @@ const features = [
   },
 ];
 
-const products = [
-  { name: "Luxury Custom Caps", desc: "Bespoke designs tailored to your brand", img: "/images/product-luxury.jpg" },
-  { name: "Universal Classic Caps", desc: "Ready-to-ship standard designs", img: "/images/product-universal.jpg" },
-  { name: "Premium Finishes", desc: "Gold, silver, and custom plating options", img: "/images/product-finishes.jpg" },
-];
+export default async function HomePage() {
+  const db = await getDb();
+  const products = await listPublishedProducts(db, 3);
 
-export default function HomePage() {
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -225,27 +224,27 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {products.map((p) => (
               <div
-                key={p.name}
+                key={p.slug}
                 className="bg-white rounded-lg shadow-luxury overflow-hidden hover-lift"
               >
                 <div className="h-64 bg-gray-200 relative">
                   <Image
-                    src={p.img}
-                    alt={p.name}
+                    src={p.mainImage || "/images/product-luxury.jpg"}
+                    alt={p.title}
                     fill
                     className="object-cover"
                   />
                 </div>
                 <div className="p-6">
                   <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                    {p.name}
+                    {p.title}
                   </h3>
-                  <p className="text-gray-600 mb-4">{p.desc}</p>
+                  <p className="text-gray-600 mb-4">{p.summary}</p>
                   <Link
-                    href="/contact"
+                    href={`/products/${p.slug}`}
                     className="block w-full text-center gradient-gold text-white py-2 rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
                   >
-                    Send Inquiry
+                    View Details
                   </Link>
                 </div>
               </div>
