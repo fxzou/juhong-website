@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { Calendar, User, ArrowRight } from "lucide-react";
+import { getDb } from "@/lib/db";
+import { listPublishedPosts } from "@/lib/db/posts";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://perfumecaps.com";
 
@@ -42,64 +45,9 @@ const categories = [
   "Sustainability",
 ];
 
-const posts = [
-  {
-    title: "The Future of Sustainable Perfume Packaging",
-    excerpt: "Explore how the perfume industry is embracing eco-friendly materials and manufacturing processes without compromising on luxury.",
-    category: "Sustainability",
-    date: "2024-12-15",
-    author: "Sarah Chen",
-    img: "/images/blog-1.jpg",
-    slug: "future-sustainable-perfume-packaging",
-  },
-  {
-    title: "Zinc Alloy vs. Other Materials: A Comprehensive Comparison",
-    excerpt: "Why zinc alloy remains the gold standard for premium perfume caps. We compare weight, durability, finish quality, and cost.",
-    category: "Materials & Technology",
-    date: "2024-12-08",
-    author: "Michael Wang",
-    img: "/images/blog-2.jpg",
-    slug: "zinc-alloy-vs-other-materials",
-  },
-  {
-    title: "2025 Perfume Cap Design Trends to Watch",
-    excerpt: "From minimalist geometric shapes to bold artistic statements, discover the design trends shaping the luxury fragrance industry.",
-    category: "Design Inspiration",
-    date: "2024-11-28",
-    author: "Emma Liu",
-    img: "/images/blog-3.jpg",
-    slug: "2025-perfume-cap-design-trends",
-  },
-  {
-    title: "How to Choose the Right Perfume Cap for Your Brand",
-    excerpt: "A practical guide for fragrance brands on selecting caps that align with brand identity, target market, and budget.",
-    category: "Industry Trends",
-    date: "2024-11-20",
-    author: "David Zhang",
-    img: "/images/blog-4.jpg",
-    slug: "choose-right-perfume-cap",
-  },
-  {
-    title: "Inside Our Manufacturing Process: From Raw Material to Finished Cap",
-    excerpt: "Take a virtual tour of our factory and see how premium zinc alloy perfume caps are crafted step by step.",
-    category: "Manufacturing",
-    date: "2024-11-10",
-    author: "James Li",
-    img: "/images/blog-5.jpg",
-    slug: "manufacturing-process-raw-to-finished",
-  },
-  {
-    title: "The Art of Metal Finishing: Plating Techniques Explained",
-    excerpt: "Understanding different plating methods - from gold and silver to PVD coatings - and how they affect the final look of your caps.",
-    category: "Materials & Technology",
-    date: "2024-10-30",
-    author: "Sarah Chen",
-    img: "/images/blog-6.jpg",
-    slug: "metal-finishing-plating-techniques",
-  },
-];
-
-export default function BlogPage() {
+export default async function BlogPage() {
+  const db = await getDb();
+  const posts = await listPublishedPosts(db);
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -115,16 +63,16 @@ export default function BlogPage() {
     "name": "PerfumeCaps Blog",
     "description": "Expert insights on perfume packaging trends, manufacturing innovations, and design inspiration.",
     "url": `${siteUrl}/blog`,
-    "blogPost": posts.map((post) => ({
+      "blogPost": posts.map((post) => ({
       "@type": "BlogPosting",
       "headline": post.title,
       "description": post.excerpt,
-      "datePublished": post.date,
+      "datePublished": post.publishedAt,
       "author": {
         "@type": "Person",
         "name": post.author
       },
-      "image": `${siteUrl}${post.img}`,
+      "image": `${siteUrl}${post.coverImage}`,
       "url": `${siteUrl}/blog/${post.slug}`,
       "publisher": {
         "@type": "Organization",
@@ -200,7 +148,7 @@ export default function BlogPage() {
                 className="bg-white rounded-lg shadow-luxury overflow-hidden hover-lift"
               >
                 <div className="relative h-48 bg-gray-200">
-                  <Image src={post.img} alt={post.title} fill className="object-cover" />
+                  <Image src={post.coverImage || "/images/blog-1.jpg"} alt={post.title} fill className="object-cover" />
                   <span className="absolute top-2 right-2 bg-yellow-600 text-white text-xs px-3 py-1 rounded-full">
                     {post.category}
                   </span>
@@ -209,7 +157,9 @@ export default function BlogPage() {
                   <div className="flex items-center space-x-4 text-sm text-gray-500 mb-3">
                     <span className="flex items-center">
                       <Calendar className="w-4 h-4 mr-1" />
-                      <time dateTime={post.date}>{post.date}</time>
+                      <time dateTime={post.publishedAt}>
+                        {formatDate(post.publishedAt)}
+                      </time>
                     </span>
                     <span className="flex items-center">
                       <User className="w-4 h-4 mr-1" />
@@ -220,9 +170,12 @@ export default function BlogPage() {
                     {post.title}
                   </h2>
                   <p className="text-gray-600 text-sm line-clamp-3 mb-4">{post.excerpt}</p>
-                  <button className="text-yellow-600 hover:text-yellow-700 font-medium text-sm inline-flex items-center">
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="text-yellow-600 hover:text-yellow-700 font-medium text-sm inline-flex items-center"
+                  >
                     Read More <ArrowRight className="w-4 h-4 ml-1" />
-                  </button>
+                  </Link>
                 </div>
               </article>
             ))}
@@ -231,4 +184,8 @@ export default function BlogPage() {
       </section>
     </>
   );
+}
+
+function formatDate(value: string) {
+  return value.slice(0, 10);
 }
