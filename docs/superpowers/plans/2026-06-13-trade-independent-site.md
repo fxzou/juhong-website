@@ -2,72 +2,96 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Convert the current static perfume cap marketing site into a SQLite-backed foreign trade independent site with admin-managed products, admin-managed blog posts, product/blog detail pages, public inquiry submission, and admin inquiry review.
+**Goal:** Convert the current static perfume cap marketing site into a database-backed foreign trade independent site with admin-managed products, admin-managed blog posts, product/blog detail pages, public inquiry submission, and admin inquiry review.
 
-**Architecture:** Keep the existing Next.js App Router application. Add a server-only SQLite data layer, Server Actions for mutations, signed HTTP-only cookie admin authentication, public database-driven pages, and protected `/admin` CRUD pages. Preserve existing visual direction and migrate current hard-coded products/blogs into seed data.
+**Architecture:** Keep the existing Next.js App Router application. Add a server-only repository layer with two providers: MySQL for production and SQLite for local development/testing. Runtime database choice comes from environment variables. Public pages, Server Actions, and admin pages call provider-neutral repository functions only.
 
-**Tech Stack:** Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, SQLite through `better-sqlite3`, Zod validation, Vitest for unit tests, Node `crypto` for cookie signing.
+**Tech Stack:** Next.js 16 App Router, React 19, TypeScript, Tailwind CSS v4, MySQL through `mysql2`, SQLite through `better-sqlite3` for local development, Zod validation, Vitest for unit tests, Node `crypto` for cookie signing.
 
 ---
 
+## Database Configuration
+
+Environment variables:
+
+- `DATABASE_PROVIDER`: `mysql` or `sqlite`; default `sqlite`.
+- `MYSQL_HOST`: required when `DATABASE_PROVIDER=mysql`.
+- `MYSQL_PORT`: optional, default `3306`.
+- `MYSQL_DATABASE`: required when `DATABASE_PROVIDER=mysql`.
+- `MYSQL_USER`: required when `DATABASE_PROVIDER=mysql`.
+- `MYSQL_PASSWORD`: required when `DATABASE_PROVIDER=mysql`.
+- `MYSQL_SSL`: optional `true` or `false`.
+- `SQLITE_DATABASE_PATH`: optional local file path, default `data/site.sqlite`.
+- `ADMIN_USERNAME`: required for admin login.
+- `ADMIN_PASSWORD`: required for admin login.
+- `AUTH_SECRET`: required for signed admin session cookies.
+- `NEXT_PUBLIC_SITE_URL`: optional public site URL for metadata/sitemap.
+
 ## File Structure
 
-- Modify `package.json`: add `test` scripts and runtime/test dependencies.
-- Create `vitest.config.ts`: Node test environment for server-only modules.
-- Create `src/lib/db/connection.ts`: opens SQLite database and initializes schema.
-- Create `src/lib/db/schema.ts`: SQL schema and seed coordination.
+- Modify `package.json`: add `mysql2`, `better-sqlite3`, `zod`, `vitest`, and test scripts.
+- Create `vitest.config.ts`: Node test environment for server modules.
+- Create `src/lib/db/types.ts`: shared product, post, inquiry, dashboard, and input types.
+- Create `src/lib/db/config.ts`: reads and validates database environment configuration.
+- Create `src/lib/db/schema.ts`: provider-specific migration SQL strings for MySQL and SQLite.
+- Create `src/lib/db/adapter.ts`: common database adapter contract used by repositories.
+- Create `src/lib/db/sqlite.ts`: SQLite adapter and local schema initialization.
+- Create `src/lib/db/mysql.ts`: MySQL pool adapter and schema initialization.
+- Create `src/lib/db/index.ts`: provider selection, cached adapter, and seed coordination.
 - Create `src/lib/db/seed.ts`: initial products and posts migrated from current hard-coded content.
-- Create `src/lib/db/types.ts`: shared Product, Post, Inquiry, and input types.
-- Create `src/lib/db/products.ts`: product repository helpers.
-- Create `src/lib/db/posts.ts`: blog repository helpers.
-- Create `src/lib/db/inquiries.ts`: inquiry repository helpers.
-- Create `src/lib/db/dashboard.ts`: admin dashboard aggregate helpers.
+- Create `src/lib/db/products.ts`: product repository helpers using the adapter contract.
+- Create `src/lib/db/posts.ts`: blog repository helpers using the adapter contract.
+- Create `src/lib/db/inquiries.ts`: inquiry repository helpers using the adapter contract.
+- Create `src/lib/db/dashboard.ts`: admin dashboard aggregate helpers using the adapter contract.
 - Create `src/lib/validation/product.ts`: Zod schemas and normalization for product forms.
 - Create `src/lib/validation/post.ts`: Zod schemas and normalization for blog forms.
 - Create `src/lib/validation/inquiry.ts`: Zod schemas and normalization for inquiry forms.
 - Create `src/lib/auth/session.ts`: admin credential verification, cookie signing, and session helpers.
-- Create `src/app/actions/inquiries.ts`: public inquiry Server Actions.
+- Create `src/app/actions/inquiries.ts`: public inquiry Server Action.
 - Create `src/app/admin/actions/auth.ts`: login/logout Server Actions.
 - Create `src/app/admin/actions/products.ts`: protected product Server Actions.
 - Create `src/app/admin/actions/posts.ts`: protected blog Server Actions.
-- Create `src/app/admin/actions/inquiries.ts`: protected inquiry status Server Actions.
-- Create `src/components/InquiryForm.tsx`: reusable public inquiry form with inline state.
+- Create `src/app/admin/actions/inquiries.ts`: protected inquiry status Server Action.
+- Create `src/app/admin/actions/uploads.ts`: protected local image upload action.
+- Create `src/components/InquiryForm.tsx`: reusable public inquiry form.
 - Create `src/components/admin/AdminShell.tsx`: admin navigation shell.
 - Create `src/components/admin/ProductForm.tsx`: admin product create/edit form.
 - Create `src/components/admin/PostForm.tsx`: admin blog create/edit form.
 - Create `src/app/admin/login/page.tsx`: admin login page.
 - Create `src/app/admin/(protected)/layout.tsx`: protected admin layout.
 - Create `src/app/admin/(protected)/page.tsx`: dashboard.
-- Create `src/app/admin/(protected)/products/page.tsx`: product management list.
+- Create `src/app/admin/(protected)/products/page.tsx`: product list.
 - Create `src/app/admin/(protected)/products/new/page.tsx`: new product page.
 - Create `src/app/admin/(protected)/products/[id]/edit/page.tsx`: edit product page.
-- Create `src/app/admin/(protected)/blog/page.tsx`: blog management list.
-- Create `src/app/admin/(protected)/blog/new/page.tsx`: new blog post page.
-- Create `src/app/admin/(protected)/blog/[id]/edit/page.tsx`: edit blog post page.
+- Create `src/app/admin/(protected)/blog/page.tsx`: blog list.
+- Create `src/app/admin/(protected)/blog/new/page.tsx`: new blog page.
+- Create `src/app/admin/(protected)/blog/[id]/edit/page.tsx`: edit blog page.
 - Create `src/app/admin/(protected)/inquiries/page.tsx`: inquiry list.
 - Create `src/app/admin/(protected)/inquiries/[id]/page.tsx`: inquiry detail.
-- Modify `src/app/page.tsx`: read featured products from SQLite.
-- Modify `src/app/products/page.tsx`: read published products from SQLite.
+- Modify `src/app/page.tsx`: read featured products through repository helpers.
+- Modify `src/app/products/page.tsx`: read published products through repository helpers.
 - Create `src/app/products/[slug]/page.tsx`: public product detail page.
-- Modify `src/app/blog/page.tsx`: read published posts from SQLite.
+- Modify `src/app/blog/page.tsx`: read published posts through repository helpers.
 - Create `src/app/blog/[slug]/page.tsx`: public blog detail page.
 - Modify `src/app/contact/page.tsx`: use persistent inquiry form.
-- Modify `src/components/ContactForm.tsx`: replace alert-only behavior by rendering `InquiryForm`.
+- Modify `src/components/ContactForm.tsx`: render `InquiryForm` instead of alert-only behavior.
 - Modify `src/app/sitemap.ts`: include published products and posts.
-- Create tests under `src/lib/**/*.test.ts`.
+- Create `public/uploads/.gitkeep`: preserve upload directory.
 
 ## Guardrails
 
-- Do not revert unrelated dirty work already present in the repository.
-- Keep SQLite access in server-only files. Do not import database modules into Client Components.
-- Every production behavior added below starts with a failing Vitest test unless the step is pure UI layout or package installation.
-- Admin write actions must call the auth helper internally.
-- Public pages must only show `is_published = 1` records.
-- Existing products and blog posts must be present as seed data so the site remains populated after migration.
+- Production uses MySQL. SQLite exists for local debugging and automated tests.
+- Do not import provider-specific clients into React components or Server Actions. Use repository helpers.
+- Keep all database access in server-only modules.
+- Every repository and validation behavior starts with a failing Vitest test.
+- Admin write actions must call `requireAdmin()` internally.
+- Public pages must only show published records.
+- Seed data must preserve the current visible products and blog posts.
+- Do not commit real database credentials or admin credentials.
 
 ---
 
-### Task 1: Add Test And Data Dependencies
+### Task 1: Add Database And Test Dependencies
 
 **Files:**
 - Modify: `package.json`
@@ -76,29 +100,21 @@
 
 - [ ] **Step 1: Install dependencies**
 
-Run:
-
 ```bash
-npm install better-sqlite3 zod
+npm install mysql2 better-sqlite3 zod
 npm install -D vitest @types/better-sqlite3
 ```
 
-Expected: `package.json` and `package-lock.json` include `better-sqlite3`, `zod`, `vitest`, and `@types/better-sqlite3`.
+Expected: dependencies are added to `package.json` and `package-lock.json`.
 
 - [ ] **Step 2: Add test scripts**
 
-Update `package.json` scripts to include:
+Add:
 
 ```json
 {
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "test": "vitest",
-    "test:run": "vitest run"
-  }
+  "test": "vitest",
+  "test:run": "vitest run"
 }
 ```
 
@@ -118,89 +134,75 @@ export default defineConfig({
 });
 ```
 
-- [ ] **Step 4: Run verification**
-
-Run:
+- [ ] **Step 4: Verify**
 
 ```bash
 npm run test:run
 ```
 
-Expected: Vitest starts successfully and reports no test files yet.
+Expected: Vitest starts successfully and reports no tests or all existing tests passing.
 
 - [ ] **Step 5: Commit**
 
 ```bash
 git add package.json package-lock.json vitest.config.ts
-git commit -m "test: add vitest and sqlite dependencies"
+git commit -m "test: add database test tooling"
 ```
 
 ---
 
-### Task 2: Build SQLite Schema Initialization
+### Task 2: Add Database Config, Types, Schema, And Adapters
 
 **Files:**
-- Create: `src/lib/db/schema.ts`
-- Create: `src/lib/db/connection.ts`
+- Create: `src/lib/db/config.ts`
 - Create: `src/lib/db/types.ts`
+- Create: `src/lib/db/schema.ts`
+- Create: `src/lib/db/adapter.ts`
+- Create: `src/lib/db/sqlite.ts`
+- Create: `src/lib/db/mysql.ts`
+- Create: `src/lib/db/index.ts`
+- Test: `src/lib/db/config.test.ts`
 - Test: `src/lib/db/schema.test.ts`
+- Test: `src/lib/db/sqlite.test.ts`
 
-- [ ] **Step 1: Write failing schema test**
+- [ ] **Step 1: Write failing config tests**
 
-Create `src/lib/db/schema.test.ts`:
+Create tests proving:
 
-```ts
-import Database from "better-sqlite3";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
-import { initializeSchema } from "./schema";
+- missing `DATABASE_PROVIDER` resolves to SQLite.
+- `DATABASE_PROVIDER=sqlite` uses `SQLITE_DATABASE_PATH` or `data/site.sqlite`.
+- `DATABASE_PROVIDER=mysql` requires host, database, user, and password.
+- `MYSQL_PORT` defaults to `3306`.
+- `MYSQL_SSL=true` becomes boolean `true`.
 
-describe("initializeSchema", () => {
-  let dir: string;
-  let db: Database.Database;
+Run:
 
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "perfumecaps-db-"));
-    db = new Database(join(dir, "site.sqlite"));
-  });
-
-  afterEach(() => {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-  });
-
-  test("creates products, posts, and inquiries tables", () => {
-    initializeSchema(db);
-
-    const tables = db
-      .prepare("select name from sqlite_master where type = 'table' order by name")
-      .all()
-      .map((row) => (row as { name: string }).name);
-
-    expect(tables).toContain("products");
-    expect(tables).toContain("posts");
-    expect(tables).toContain("inquiries");
-  });
-
-  test("enforces unique slugs for products and posts", () => {
-    initializeSchema(db);
-
-    db.prepare("insert into products (title, slug, is_published, sort_order, created_at, updated_at) values (?, ?, 1, 1, ?, ?)").run("A", "same", "2026-06-13T00:00:00.000Z", "2026-06-13T00:00:00.000Z");
-    expect(() => {
-      db.prepare("insert into products (title, slug, is_published, sort_order, created_at, updated_at) values (?, ?, 1, 2, ?, ?)").run("B", "same", "2026-06-13T00:00:00.000Z", "2026-06-13T00:00:00.000Z");
-    }).toThrow();
-
-    db.prepare("insert into posts (title, slug, is_published, published_at, created_at, updated_at) values (?, ?, 1, ?, ?, ?)").run("A", "post", "2026-06-13T00:00:00.000Z", "2026-06-13T00:00:00.000Z", "2026-06-13T00:00:00.000Z");
-    expect(() => {
-      db.prepare("insert into posts (title, slug, is_published, published_at, created_at, updated_at) values (?, ?, 1, ?, ?, ?)").run("B", "post", "2026-06-13T00:00:00.000Z", "2026-06-13T00:00:00.000Z", "2026-06-13T00:00:00.000Z");
-    }).toThrow();
-  });
-});
+```bash
+npm run test:run -- src/lib/db/config.test.ts
 ```
 
-- [ ] **Step 2: Run test and verify failure**
+Expected: FAIL because config module does not exist.
+
+- [ ] **Step 2: Implement config and shared types**
+
+Create `src/lib/db/config.ts` with `getDatabaseConfig(env = process.env)` returning a discriminated union:
+
+```ts
+type DatabaseConfig =
+  | { provider: "sqlite"; path: string }
+  | { provider: "mysql"; host: string; port: number; database: string; user: string; password: string; ssl: boolean };
+```
+
+Create `src/lib/db/types.ts` for `Product`, `Post`, `Inquiry`, `InquiryStatus`, `ProductInput`, `PostInput`, `InquiryInput`, and `DashboardStats`.
+
+- [ ] **Step 3: Write failing schema tests**
+
+Create tests proving:
+
+- `sqliteSchemaSql` contains `create table if not exists products`, `posts`, and `inquiries`.
+- `mysqlSchemaSql` contains `create table if not exists products`, `posts`, and `inquiries`.
+- MySQL schema uses `json` columns for `gallery_images` and `specifications`.
+- SQLite schema uses `text` columns for JSON payloads.
 
 Run:
 
@@ -208,186 +210,64 @@ Run:
 npm run test:run -- src/lib/db/schema.test.ts
 ```
 
-Expected: FAIL because `./schema` does not exist.
+Expected: FAIL because schema module does not exist.
 
-- [ ] **Step 3: Add shared DB types**
+- [ ] **Step 4: Implement schema SQL**
 
-Create `src/lib/db/types.ts`:
-
-```ts
-export type Product = {
-  id: number;
-  title: string;
-  slug: string;
-  category: string;
-  summary: string;
-  description: string;
-  mainImage: string;
-  galleryImages: string[];
-  specifications: Array<{ label: string; value: string }>;
-  seoTitle: string;
-  seoDescription: string;
-  isPublished: boolean;
-  sortOrder: number;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type Post = {
-  id: number;
-  title: string;
-  slug: string;
-  category: string;
-  excerpt: string;
-  content: string;
-  coverImage: string;
-  author: string;
-  seoTitle: string;
-  seoDescription: string;
-  isPublished: boolean;
-  publishedAt: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type InquiryStatus = "new" | "handled";
-
-export type Inquiry = {
-  id: number;
-  name: string;
-  email: string;
-  company: string;
-  phone: string;
-  productInterest: string;
-  quantity: string;
-  message: string;
-  sourcePath: string;
-  productId: number | null;
-  productTitle: string;
-  status: InquiryStatus;
-  createdAt: string;
-  updatedAt: string;
-};
-```
-
-- [ ] **Step 4: Implement schema initializer**
-
-Create `src/lib/db/schema.ts`:
+Create `src/lib/db/schema.ts` exporting:
 
 ```ts
-import type Database from "better-sqlite3";
-
-export function initializeSchema(db: Database.Database) {
-  db.exec(`
-    create table if not exists products (
-      id integer primary key autoincrement,
-      title text not null,
-      slug text not null unique,
-      category text not null default '',
-      summary text not null default '',
-      description text not null default '',
-      main_image text not null default '',
-      gallery_images text not null default '[]',
-      specifications text not null default '[]',
-      seo_title text not null default '',
-      seo_description text not null default '',
-      is_published integer not null default 0,
-      sort_order integer not null default 0,
-      created_at text not null,
-      updated_at text not null
-    );
-
-    create table if not exists posts (
-      id integer primary key autoincrement,
-      title text not null,
-      slug text not null unique,
-      category text not null default '',
-      excerpt text not null default '',
-      content text not null default '',
-      cover_image text not null default '',
-      author text not null default '',
-      seo_title text not null default '',
-      seo_description text not null default '',
-      is_published integer not null default 0,
-      published_at text not null,
-      created_at text not null,
-      updated_at text not null
-    );
-
-    create table if not exists inquiries (
-      id integer primary key autoincrement,
-      name text not null,
-      email text not null,
-      company text not null default '',
-      phone text not null default '',
-      product_interest text not null default '',
-      quantity text not null default '',
-      message text not null,
-      source_path text not null default '',
-      product_id integer,
-      product_title text not null default '',
-      status text not null default 'new' check (status in ('new', 'handled')),
-      created_at text not null,
-      updated_at text not null
-    );
-
-    create index if not exists idx_products_published_sort on products (is_published, sort_order, id);
-    create index if not exists idx_posts_published_date on posts (is_published, published_at, id);
-    create index if not exists idx_inquiries_status_created on inquiries (status, created_at);
-  `);
-}
+export const sqliteSchemaSql: string[];
+export const mysqlSchemaSql: string[];
 ```
 
-- [ ] **Step 5: Implement connection helper**
+Both schemas create `products`, `posts`, and `inquiries` with equivalent columns. MySQL uses `int auto_increment primary key`, `varchar`, `text`, `json`, `tinyint(1)`, and indexes. SQLite uses `integer primary key autoincrement`, `text`, and `integer` booleans.
 
-Create `src/lib/db/connection.ts`:
+- [ ] **Step 5: Write failing SQLite adapter test**
 
-```ts
-import "server-only";
-
-import Database from "better-sqlite3";
-import { mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { initializeSchema } from "./schema";
-
-let cached: Database.Database | null = null;
-
-export function getDatabasePath() {
-  return process.env.PERFUMECAPS_DB_PATH || join(process.cwd(), "data", "site.sqlite");
-}
-
-export function createDatabase(filePath = getDatabasePath()) {
-  mkdirSync(dirname(filePath), { recursive: true });
-  const db = new Database(filePath);
-  db.pragma("journal_mode = WAL");
-  initializeSchema(db);
-  return db;
-}
-
-export function getDatabase() {
-  if (!cached) {
-    cached = createDatabase();
-  }
-
-  return cached;
-}
-```
-
-- [ ] **Step 6: Run test and verify pass**
+Create a test that opens a temporary SQLite database through `createSqliteAdapter`, runs migrations, inserts a row through adapter methods, and reads it back.
 
 Run:
 
 ```bash
-npm run test:run -- src/lib/db/schema.test.ts
+npm run test:run -- src/lib/db/sqlite.test.ts
+```
+
+Expected: FAIL because adapter modules do not exist.
+
+- [ ] **Step 6: Implement adapter contract and providers**
+
+Create `src/lib/db/adapter.ts`:
+
+```ts
+export type DbAdapter = {
+  provider: "mysql" | "sqlite";
+  migrate(): Promise<void>;
+  query<T = unknown>(sql: string, params?: unknown[]): Promise<T[]>;
+  execute(sql: string, params?: unknown[]): Promise<{ insertId?: number; changes?: number }>;
+  close(): Promise<void>;
+};
+```
+
+Create `src/lib/db/sqlite.ts` using `better-sqlite3`.
+
+Create `src/lib/db/mysql.ts` using `mysql2/promise`.
+
+Create `src/lib/db/index.ts` with `getDb()` that selects provider from `getDatabaseConfig()`, caches the adapter, calls `migrate()`, and seeds initial content once.
+
+- [ ] **Step 7: Run tests**
+
+```bash
+npm run test:run -- src/lib/db/config.test.ts src/lib/db/schema.test.ts src/lib/db/sqlite.test.ts
 ```
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 8: Commit**
 
 ```bash
-git add src/lib/db/schema.test.ts src/lib/db/schema.ts src/lib/db/connection.ts src/lib/db/types.ts
-git commit -m "feat: add sqlite schema"
+git add src/lib/db vitest.config.ts package.json package-lock.json
+git commit -m "feat: add database provider adapters"
 ```
 
 ---
@@ -398,79 +278,16 @@ git commit -m "feat: add sqlite schema"
 - Create: `src/lib/db/products.ts`
 - Create: `src/lib/db/seed.ts`
 - Test: `src/lib/db/products.test.ts`
-- Modify: `src/lib/db/connection.ts`
 
 - [ ] **Step 1: Write failing product repository tests**
 
-Create `src/lib/db/products.test.ts` with tests for `createProduct`, `updateProduct`, `listPublishedProducts`, `getPublishedProductBySlug`, and `seedInitialContent`.
+Use the SQLite adapter from Task 2. Tests must prove:
 
-```ts
-import Database from "better-sqlite3";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
-import { initializeSchema } from "./schema";
-import { createProduct, getPublishedProductBySlug, listPublishedProducts, updateProduct } from "./products";
-import { seedInitialContent } from "./seed";
-
-describe("product repository", () => {
-  let dir: string;
-  let db: Database.Database;
-
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "perfumecaps-products-"));
-    db = new Database(join(dir, "site.sqlite"));
-    initializeSchema(db);
-  });
-
-  afterEach(() => {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-  });
-
-  test("creates and lists only published products ordered by sort order", () => {
-    createProduct(db, { title: "Hidden", slug: "hidden", category: "Test", summary: "Hidden", description: "Hidden", mainImage: "", galleryImages: [], specifications: [], seoTitle: "", seoDescription: "", isPublished: false, sortOrder: 1 });
-    createProduct(db, { title: "Shown B", slug: "shown-b", category: "Test", summary: "B", description: "B", mainImage: "", galleryImages: [], specifications: [], seoTitle: "", seoDescription: "", isPublished: true, sortOrder: 2 });
-    createProduct(db, { title: "Shown A", slug: "shown-a", category: "Test", summary: "A", description: "A", mainImage: "", galleryImages: [], specifications: [], seoTitle: "", seoDescription: "", isPublished: true, sortOrder: 1 });
-
-    expect(listPublishedProducts(db).map((product) => product.slug)).toEqual(["shown-a", "shown-b"]);
-  });
-
-  test("returns published product by slug and hides drafts", () => {
-    createProduct(db, { title: "Draft", slug: "draft", category: "Test", summary: "Draft", description: "Draft", mainImage: "", galleryImages: [], specifications: [], seoTitle: "", seoDescription: "", isPublished: false, sortOrder: 1 });
-    createProduct(db, { title: "Live", slug: "live", category: "Test", summary: "Live", description: "Live", mainImage: "", galleryImages: [], specifications: [], seoTitle: "", seoDescription: "", isPublished: true, sortOrder: 2 });
-
-    expect(getPublishedProductBySlug(db, "draft")).toBeNull();
-    expect(getPublishedProductBySlug(db, "live")?.title).toBe("Live");
-  });
-
-  test("updates product fields", () => {
-    const product = createProduct(db, { title: "Old", slug: "old", category: "Test", summary: "Old", description: "Old", mainImage: "", galleryImages: [], specifications: [], seoTitle: "", seoDescription: "", isPublished: false, sortOrder: 1 });
-
-    updateProduct(db, product.id, { title: "New", slug: "new", category: "Updated", summary: "New", description: "New", mainImage: "/images/product.jpg", galleryImages: ["/images/a.jpg"], specifications: [{ label: "MOQ", value: "500 pcs" }], seoTitle: "SEO", seoDescription: "SEO desc", isPublished: true, sortOrder: 5 });
-
-    expect(getPublishedProductBySlug(db, "new")).toMatchObject({
-      title: "New",
-      category: "Updated",
-      mainImage: "/images/product.jpg",
-      galleryImages: ["/images/a.jpg"],
-      specifications: [{ label: "MOQ", value: "500 pcs" }],
-    });
-  });
-
-  test("seeds existing public product content once", () => {
-    seedInitialContent(db);
-    seedInitialContent(db);
-
-    const products = listPublishedProducts(db);
-    expect(products.length).toBeGreaterThanOrEqual(6);
-    expect(products.map((product) => product.slug)).toContain("luxury-custom-caps");
-  });
-});
-```
-
-- [ ] **Step 2: Run test and verify failure**
+- drafts are hidden from public listing.
+- published products sort by `sort_order asc, id asc`.
+- slug lookup returns only published products.
+- create/update/delete work through repository helpers.
+- `seedInitialContent(adapter)` inserts the existing public product records once.
 
 Run:
 
@@ -478,63 +295,41 @@ Run:
 npm run test:run -- src/lib/db/products.test.ts
 ```
 
-Expected: FAIL because `products.ts` and `seed.ts` do not exist.
+Expected: FAIL because product repository and seed module do not exist.
 
-- [ ] **Step 3: Implement product repository**
+- [ ] **Step 2: Implement product repository**
 
-Create `src/lib/db/products.ts` with row mapping, CRUD helpers, and published-only readers.
-
-Required exported functions:
+Create provider-neutral functions:
 
 ```ts
-export type ProductInput = Omit<Product, "id" | "createdAt" | "updatedAt">;
-export function createProduct(db: Database.Database, input: ProductInput): Product;
-export function updateProduct(db: Database.Database, id: number, input: ProductInput): Product;
-export function deleteProduct(db: Database.Database, id: number): void;
-export function listProducts(db: Database.Database, filters?: { query?: string; status?: "published" | "draft" }): Product[];
-export function listPublishedProducts(db: Database.Database, limit?: number): Product[];
-export function getProductById(db: Database.Database, id: number): Product | null;
-export function getPublishedProductBySlug(db: Database.Database, slug: string): Product | null;
+export async function createProduct(db: DbAdapter, input: ProductInput): Promise<Product>;
+export async function updateProduct(db: DbAdapter, id: number, input: ProductInput): Promise<Product>;
+export async function deleteProduct(db: DbAdapter, id: number): Promise<void>;
+export async function listProducts(db: DbAdapter, filters?: { query?: string; status?: "published" | "draft" }): Promise<Product[]>;
+export async function listPublishedProducts(db: DbAdapter, limit?: number): Promise<Product[]>;
+export async function getProductById(db: DbAdapter, id: number): Promise<Product | null>;
+export async function getPublishedProductBySlug(db: DbAdapter, slug: string): Promise<Product | null>;
 ```
 
-Use `JSON.stringify` for `gallery_images` and `specifications`, and parse them back in the mapper. Store booleans as `0` and `1`.
+Use adapter placeholders generated by a helper so MySQL uses `?` and SQLite also uses `?`. Store JSON fields as JSON strings when SQLite is active and JSON values when MySQL is active.
 
-- [ ] **Step 4: Implement initial seed data**
+- [ ] **Step 3: Implement product seed data**
 
-Create `src/lib/db/seed.ts`. Seed at least the six current product categories:
+Seed the six current product categories with title, slug, category, summary, description, image, specifications, SEO fields, publish state, and sort order.
 
-```ts
-const initialProducts = [
-  { title: "Luxury Custom Caps", slug: "luxury-custom-caps", category: "Custom Caps", summary: "Bespoke designs crafted to match your brand identity.", mainImage: "/images/product-luxury.jpg" },
-  { title: "Universal Classic Caps", slug: "universal-classic-caps", category: "Universal Caps", summary: "Ready-to-ship standard designs compatible with most perfume bottle necks.", mainImage: "/images/product-universal.jpg" },
-  { title: "Premium Finishes", slug: "premium-finishes", category: "Surface Finishes", summary: "Gold, silver, rose gold, matte, glossy, and custom color finishing options.", mainImage: "/images/product-finishes.jpg" },
-  { title: "Crystal & Glass Accent Caps", slug: "crystal-glass-accent-caps", category: "Luxury Caps", summary: "Zinc alloy caps combined with crystal or glass elements.", mainImage: "/images/product-crystal.jpg" },
-  { title: "Magnetic Closure Caps", slug: "magnetic-closure-caps", category: "Functional Caps", summary: "Premium caps with smooth magnetic closure mechanisms.", mainImage: "/images/product-magnetic.jpg" },
-  { title: "Eco-Friendly Options", slug: "eco-friendly-options", category: "Sustainable Caps", summary: "Recycled zinc alloy options and more sustainable finishing choices.", mainImage: "/images/product-eco.jpg" }
-];
-```
-
-Each seeded product must include a useful `description`, specifications such as MOQ/sample lead time/material, `isPublished: true`, and stable `sortOrder`.
-
-- [ ] **Step 5: Wire seed into database creation**
-
-Modify `src/lib/db/connection.ts` to call `seedInitialContent(db)` after `initializeSchema(db)`.
-
-- [ ] **Step 6: Run product tests**
-
-Run:
+- [ ] **Step 4: Run tests**
 
 ```bash
-npm run test:run -- src/lib/db/products.test.ts src/lib/db/schema.test.ts
+npm run test:run -- src/lib/db/products.test.ts
 ```
 
 Expected: PASS.
 
-- [ ] **Step 7: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
-git add src/lib/db/products.ts src/lib/db/seed.ts src/lib/db/connection.ts src/lib/db/products.test.ts
-git commit -m "feat: add product repository and seed data"
+git add src/lib/db/products.ts src/lib/db/seed.ts src/lib/db/products.test.ts
+git commit -m "feat: add product repository"
 ```
 
 ---
@@ -548,125 +343,38 @@ git commit -m "feat: add product repository and seed data"
 
 - [ ] **Step 1: Write failing blog repository tests**
 
-Create `src/lib/db/posts.test.ts` with tests that mirror the product tests:
+Use the SQLite adapter. Tests must prove:
+
+- drafts are hidden from public listing.
+- published posts sort by `published_at desc, id desc`.
+- slug lookup returns only published posts.
+- create/update/delete work.
+- seed data inserts the six current blog posts once.
+
+- [ ] **Step 2: Implement blog repository**
+
+Create provider-neutral functions:
 
 ```ts
-import Database from "better-sqlite3";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
-import { initializeSchema } from "./schema";
-import { createPost, getPublishedPostBySlug, listPublishedPosts, updatePost } from "./posts";
-import { seedInitialContent } from "./seed";
-
-describe("post repository", () => {
-  let dir: string;
-  let db: Database.Database;
-
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "perfumecaps-posts-"));
-    db = new Database(join(dir, "site.sqlite"));
-    initializeSchema(db);
-  });
-
-  afterEach(() => {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-  });
-
-  test("creates and lists only published posts newest first", () => {
-    createPost(db, { title: "Draft", slug: "draft", category: "News", excerpt: "Draft", content: "Draft", coverImage: "", author: "Admin", seoTitle: "", seoDescription: "", isPublished: false, publishedAt: "2026-01-01T00:00:00.000Z" });
-    createPost(db, { title: "Old", slug: "old", category: "News", excerpt: "Old", content: "Old", coverImage: "", author: "Admin", seoTitle: "", seoDescription: "", isPublished: true, publishedAt: "2026-01-01T00:00:00.000Z" });
-    createPost(db, { title: "New", slug: "new", category: "News", excerpt: "New", content: "New", coverImage: "", author: "Admin", seoTitle: "", seoDescription: "", isPublished: true, publishedAt: "2026-02-01T00:00:00.000Z" });
-
-    expect(listPublishedPosts(db).map((post) => post.slug)).toEqual(["new", "old"]);
-  });
-
-  test("returns published post by slug and hides drafts", () => {
-    createPost(db, { title: "Draft", slug: "draft", category: "News", excerpt: "Draft", content: "Draft", coverImage: "", author: "Admin", seoTitle: "", seoDescription: "", isPublished: false, publishedAt: "2026-01-01T00:00:00.000Z" });
-    createPost(db, { title: "Live", slug: "live", category: "News", excerpt: "Live", content: "Live", coverImage: "", author: "Admin", seoTitle: "", seoDescription: "", isPublished: true, publishedAt: "2026-01-01T00:00:00.000Z" });
-
-    expect(getPublishedPostBySlug(db, "draft")).toBeNull();
-    expect(getPublishedPostBySlug(db, "live")?.title).toBe("Live");
-  });
-
-  test("updates post fields", () => {
-    const post = createPost(db, { title: "Old", slug: "old", category: "News", excerpt: "Old", content: "Old", coverImage: "", author: "Admin", seoTitle: "", seoDescription: "", isPublished: false, publishedAt: "2026-01-01T00:00:00.000Z" });
-    updatePost(db, post.id, { title: "New", slug: "new", category: "Updated", excerpt: "New", content: "Long content", coverImage: "/images/blog.jpg", author: "Editor", seoTitle: "SEO", seoDescription: "SEO desc", isPublished: true, publishedAt: "2026-02-01T00:00:00.000Z" });
-
-    expect(getPublishedPostBySlug(db, "new")).toMatchObject({
-      title: "New",
-      category: "Updated",
-      coverImage: "/images/blog.jpg",
-      author: "Editor",
-    });
-  });
-
-  test("seeds existing public blog content once", () => {
-    seedInitialContent(db);
-    seedInitialContent(db);
-
-    const posts = listPublishedPosts(db);
-    expect(posts.length).toBeGreaterThanOrEqual(6);
-    expect(posts.map((post) => post.slug)).toContain("future-sustainable-perfume-packaging");
-  });
-});
+export async function createPost(db: DbAdapter, input: PostInput): Promise<Post>;
+export async function updatePost(db: DbAdapter, id: number, input: PostInput): Promise<Post>;
+export async function deletePost(db: DbAdapter, id: number): Promise<void>;
+export async function listPosts(db: DbAdapter, filters?: { query?: string; status?: "published" | "draft" }): Promise<Post[]>;
+export async function listPublishedPosts(db: DbAdapter, limit?: number): Promise<Post[]>;
+export async function getPostById(db: DbAdapter, id: number): Promise<Post | null>;
+export async function getPublishedPostBySlug(db: DbAdapter, slug: string): Promise<Post | null>;
 ```
 
-- [ ] **Step 2: Run test and verify failure**
+- [ ] **Step 3: Extend seed data**
 
-Run:
+Seed the six current blog posts using their existing slugs, categories, authors, dates, excerpts, cover images, and full content.
+
+- [ ] **Step 4: Run tests and commit**
 
 ```bash
-npm run test:run -- src/lib/db/posts.test.ts
-```
-
-Expected: FAIL because `posts.ts` does not exist.
-
-- [ ] **Step 3: Implement post repository**
-
-Create `src/lib/db/posts.ts` with exported functions:
-
-```ts
-export type PostInput = Omit<Post, "id" | "createdAt" | "updatedAt">;
-export function createPost(db: Database.Database, input: PostInput): Post;
-export function updatePost(db: Database.Database, id: number, input: PostInput): Post;
-export function deletePost(db: Database.Database, id: number): void;
-export function listPosts(db: Database.Database, filters?: { query?: string; status?: "published" | "draft" }): Post[];
-export function listPublishedPosts(db: Database.Database, limit?: number): Post[];
-export function getPostById(db: Database.Database, id: number): Post | null;
-export function getPublishedPostBySlug(db: Database.Database, slug: string): Post | null;
-```
-
-- [ ] **Step 4: Extend seed data with current blog posts**
-
-Add six seeded blog posts to `src/lib/db/seed.ts` using the existing slugs and images from `src/app/blog/page.tsx`, including:
-
-- `future-sustainable-perfume-packaging`
-- `zinc-alloy-vs-other-materials`
-- `2025-perfume-cap-design-trends`
-- `choose-right-perfume-cap`
-- `manufacturing-process-raw-to-finished`
-- `metal-finishing-plating-techniques`
-
-Each seeded post must include excerpt, content, category, author, cover image, `isPublished: true`, and `publishedAt`.
-
-- [ ] **Step 5: Run blog tests**
-
-Run:
-
-```bash
-npm run test:run -- src/lib/db/posts.test.ts src/lib/db/products.test.ts src/lib/db/schema.test.ts
-```
-
-Expected: PASS.
-
-- [ ] **Step 6: Commit**
-
-```bash
+npm run test:run -- src/lib/db/posts.test.ts src/lib/db/products.test.ts
 git add src/lib/db/posts.ts src/lib/db/seed.ts src/lib/db/posts.test.ts
-git commit -m "feat: add blog repository and seed data"
+git commit -m "feat: add blog repository"
 ```
 
 ---
@@ -678,279 +386,41 @@ git commit -m "feat: add blog repository and seed data"
 - Create: `src/lib/db/inquiries.ts`
 - Test: `src/lib/db/inquiries.test.ts`
 
-- [ ] **Step 1: Write failing inquiry tests**
+- [ ] **Step 1: Write failing tests**
 
-Create `src/lib/db/inquiries.test.ts`:
+Tests must prove:
+
+- missing name, invalid email, and missing message return validation errors.
+- a valid inquiry is created with status `new`.
+- list order is newest first.
+- status can change between `new` and `handled`.
+
+- [ ] **Step 2: Implement validation**
+
+Create `parseInquiryInput(input)` using Zod. Required fields: name, email, message. Enforce maximum lengths and email format.
+
+- [ ] **Step 3: Implement repository**
+
+Create:
 
 ```ts
-import Database from "better-sqlite3";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { mkdtempSync, rmSync } from "node:fs";
-import { join } from "node:path";
-import { tmpdir } from "node:os";
-import { initializeSchema } from "./schema";
-import { createInquiry, getInquiryById, listInquiries, updateInquiryStatus } from "./inquiries";
-import { parseInquiryInput } from "../validation/inquiry";
-
-describe("inquiries", () => {
-  let dir: string;
-  let db: Database.Database;
-
-  beforeEach(() => {
-    dir = mkdtempSync(join(tmpdir(), "perfumecaps-inquiries-"));
-    db = new Database(join(dir, "site.sqlite"));
-    initializeSchema(db);
-  });
-
-  afterEach(() => {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-  });
-
-  test("rejects missing required fields and invalid email", () => {
-    const result = parseInquiryInput({ name: "", email: "bad", message: "" });
-
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.errors.name).toBeDefined();
-      expect(result.errors.email).toBeDefined();
-      expect(result.errors.message).toBeDefined();
-    }
-  });
-
-  test("creates inquiry as new and lists newest first", () => {
-    createInquiry(db, { name: "Alice", email: "a@example.com", company: "", phone: "", productInterest: "Caps", quantity: "500", message: "Need quote", sourcePath: "/contact", productId: null, productTitle: "" });
-    createInquiry(db, { name: "Bob", email: "b@example.com", company: "", phone: "", productInterest: "Luxury", quantity: "1000", message: "Need sample", sourcePath: "/products/luxury", productId: 1, productTitle: "Luxury Custom Caps" });
-
-    const inquiries = listInquiries(db);
-    expect(inquiries[0].name).toBe("Bob");
-    expect(inquiries[0].status).toBe("new");
-  });
-
-  test("updates inquiry status", () => {
-    const inquiry = createInquiry(db, { name: "Alice", email: "a@example.com", company: "", phone: "", productInterest: "", quantity: "", message: "Need quote", sourcePath: "/contact", productId: null, productTitle: "" });
-
-    updateInquiryStatus(db, inquiry.id, "handled");
-
-    expect(getInquiryById(db, inquiry.id)?.status).toBe("handled");
-  });
-});
+export async function createInquiry(db: DbAdapter, input: InquiryInput): Promise<Inquiry>;
+export async function listInquiries(db: DbAdapter, status?: InquiryStatus): Promise<Inquiry[]>;
+export async function getInquiryById(db: DbAdapter, id: number): Promise<Inquiry | null>;
+export async function updateInquiryStatus(db: DbAdapter, id: number, status: InquiryStatus): Promise<Inquiry>;
 ```
 
-- [ ] **Step 2: Run test and verify failure**
-
-Run:
+- [ ] **Step 4: Verify and commit**
 
 ```bash
 npm run test:run -- src/lib/db/inquiries.test.ts
-```
-
-Expected: FAIL because validation and repository modules do not exist.
-
-- [ ] **Step 3: Implement inquiry validation**
-
-Create `src/lib/validation/inquiry.ts`:
-
-```ts
-import { z } from "zod";
-
-const inquirySchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(120),
-  email: z.string().trim().email("Valid email is required").max(180),
-  company: z.string().trim().max(180).optional().default(""),
-  phone: z.string().trim().max(80).optional().default(""),
-  productInterest: z.string().trim().max(180).optional().default(""),
-  quantity: z.string().trim().max(80).optional().default(""),
-  message: z.string().trim().min(1, "Message is required").max(3000),
-  sourcePath: z.string().trim().max(300).optional().default(""),
-  productId: z.coerce.number().int().positive().nullable().optional().default(null),
-  productTitle: z.string().trim().max(180).optional().default(""),
-});
-
-export type InquiryInput = z.infer<typeof inquirySchema>;
-
-export function parseInquiryInput(input: Record<string, unknown>) {
-  const parsed = inquirySchema.safeParse(input);
-
-  if (parsed.success) {
-    return { success: true as const, data: parsed.data };
-  }
-
-  return {
-    success: false as const,
-    errors: parsed.error.flatten().fieldErrors,
-  };
-}
-```
-
-- [ ] **Step 4: Implement inquiry repository**
-
-Create `src/lib/db/inquiries.ts` with exported functions:
-
-```ts
-export type InquiryInput = Omit<Inquiry, "id" | "status" | "createdAt" | "updatedAt">;
-export function createInquiry(db: Database.Database, input: InquiryInput): Inquiry;
-export function listInquiries(db: Database.Database, status?: InquiryStatus): Inquiry[];
-export function getInquiryById(db: Database.Database, id: number): Inquiry | null;
-export function updateInquiryStatus(db: Database.Database, id: number, status: InquiryStatus): Inquiry;
-```
-
-Map snake_case columns to camelCase fields. Sort by `created_at desc, id desc`.
-
-- [ ] **Step 5: Run inquiry tests**
-
-Run:
-
-```bash
-npm run test:run -- src/lib/db/inquiries.test.ts
-```
-
-Expected: PASS.
-
-- [ ] **Step 6: Commit**
-
-```bash
 git add src/lib/validation/inquiry.ts src/lib/db/inquiries.ts src/lib/db/inquiries.test.ts
-git commit -m "feat: add inquiry persistence"
+git commit -m "feat: add inquiry repository"
 ```
 
 ---
 
-### Task 6: Add Admin Session Authentication
-
-**Files:**
-- Create: `src/lib/auth/session.ts`
-- Test: `src/lib/auth/session.test.ts`
-- Create: `src/app/admin/actions/auth.ts`
-- Create: `src/app/admin/login/page.tsx`
-
-- [ ] **Step 1: Write failing session tests**
-
-Create `src/lib/auth/session.test.ts`:
-
-```ts
-import { describe, expect, test, vi } from "vitest";
-import { createSessionValue, verifySessionValue, verifyAdminCredentials } from "./session";
-
-describe("admin session", () => {
-  test("verifies configured admin credentials", () => {
-    vi.stubEnv("ADMIN_USERNAME", "admin");
-    vi.stubEnv("ADMIN_PASSWORD", "secret");
-
-    expect(verifyAdminCredentials("admin", "secret")).toBe(true);
-    expect(verifyAdminCredentials("admin", "wrong")).toBe(false);
-  });
-
-  test("signs and verifies session cookie values", () => {
-    vi.stubEnv("AUTH_SECRET", "test-secret");
-
-    const value = createSessionValue("admin");
-
-    expect(verifySessionValue(value)).toEqual({ username: "admin" });
-    expect(verifySessionValue(`${value}tampered`)).toBeNull();
-  });
-});
-```
-
-- [ ] **Step 2: Run test and verify failure**
-
-Run:
-
-```bash
-npm run test:run -- src/lib/auth/session.test.ts
-```
-
-Expected: FAIL because `session.ts` does not exist.
-
-- [ ] **Step 3: Implement session helpers**
-
-Create `src/lib/auth/session.ts`:
-
-```ts
-import "server-only";
-
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-
-export const ADMIN_SESSION_COOKIE = "perfumecaps_admin";
-
-function getSecret() {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret) {
-    throw new Error("AUTH_SECRET is required for admin authentication");
-  }
-  return secret;
-}
-
-function sign(payload: string) {
-  return createHmac("sha256", getSecret()).update(payload).digest("base64url");
-}
-
-export function verifyAdminCredentials(username: string, password: string) {
-  return username === process.env.ADMIN_USERNAME && password === process.env.ADMIN_PASSWORD;
-}
-
-export function createSessionValue(username: string) {
-  const payload = Buffer.from(JSON.stringify({ username, createdAt: Date.now() })).toString("base64url");
-  return `${payload}.${sign(payload)}`;
-}
-
-export function verifySessionValue(value: string) {
-  const [payload, signature] = value.split(".");
-  if (!payload || !signature) return null;
-
-  const expected = sign(payload);
-  const left = Buffer.from(signature);
-  const right = Buffer.from(expected);
-  if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
-
-  const parsed = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { username?: string };
-  return typeof parsed.username === "string" ? { username: parsed.username } : null;
-}
-
-export async function getAdminSession() {
-  const store = await cookies();
-  const value = store.get(ADMIN_SESSION_COOKIE)?.value;
-  return value ? verifySessionValue(value) : null;
-}
-
-export async function requireAdmin() {
-  const session = await getAdminSession();
-  if (!session) redirect("/admin/login");
-  return session;
-}
-```
-
-- [ ] **Step 4: Add login/logout Server Actions**
-
-Create `src/app/admin/actions/auth.ts` with `"use server"`, a `loginAction` that validates credentials, sets `ADMIN_SESSION_COOKIE` as `httpOnly`, `sameSite: "lax"`, `path: "/"`, and redirects to `/admin`; and a `logoutAction` that deletes the cookie and redirects to `/admin/login`.
-
-- [ ] **Step 5: Add login page**
-
-Create `src/app/admin/login/page.tsx` with a simple login form posting to `loginAction`. Use existing restrained site styling, not marketing hero styling.
-
-- [ ] **Step 6: Run tests and lint**
-
-Run:
-
-```bash
-npm run test:run -- src/lib/auth/session.test.ts
-npm run lint
-```
-
-Expected: PASS and lint succeeds.
-
-- [ ] **Step 7: Commit**
-
-```bash
-git add src/lib/auth/session.ts src/lib/auth/session.test.ts src/app/admin/actions/auth.ts src/app/admin/login/page.tsx
-git commit -m "feat: add admin authentication"
-```
-
----
-
-### Task 7: Add Product And Blog Form Validation
+### Task 6: Add Product And Blog Form Validation
 
 **Files:**
 - Create: `src/lib/validation/product.ts`
@@ -958,188 +428,114 @@ git commit -m "feat: add admin authentication"
 - Test: `src/lib/validation/product.test.ts`
 - Test: `src/lib/validation/post.test.ts`
 
-- [ ] **Step 1: Write failing validation tests**
+- [ ] **Step 1: Write failing tests**
 
-Create tests proving:
+Tests must prove required titles/slugs, slug format, checkbox normalization, date normalization, and product specification parsing from `Label: Value` lines.
 
-- product title and slug are required
-- post title and slug are required
-- slug accepts lowercase letters, numbers, and hyphens
-- invalid slug returns a field error
-- specification textarea lines such as `MOQ: 500 pcs` normalize to `{ label: "MOQ", value: "500 pcs" }`
+- [ ] **Step 2: Implement validation modules**
 
-- [ ] **Step 2: Run tests and verify failure**
+Create `parseProductForm(input)` returning `ProductInput` and `parsePostForm(input)` returning `PostInput`.
 
-Run:
+- [ ] **Step 3: Verify and commit**
 
 ```bash
 npm run test:run -- src/lib/validation/product.test.ts src/lib/validation/post.test.ts
-```
-
-Expected: FAIL because validation modules do not exist.
-
-- [ ] **Step 3: Implement validation modules**
-
-Create `parseProductForm(input)` and `parsePostForm(input)` functions returning:
-
-```ts
-type ParseResult<T> =
-  | { success: true; data: T }
-  | { success: false; errors: Record<string, string[] | undefined> };
-```
-
-Use Zod. Product normalized output must match `ProductInput`. Post normalized output must match `PostInput`.
-
-- [ ] **Step 4: Run validation tests**
-
-Run:
-
-```bash
-npm run test:run -- src/lib/validation/product.test.ts src/lib/validation/post.test.ts
-```
-
-Expected: PASS.
-
-- [ ] **Step 5: Commit**
-
-```bash
 git add src/lib/validation/product.ts src/lib/validation/post.ts src/lib/validation/product.test.ts src/lib/validation/post.test.ts
 git commit -m "feat: add admin form validation"
 ```
 
 ---
 
-### Task 8: Add Public Inquiry Server Action And Form
+### Task 7: Add Admin Session Authentication
+
+**Files:**
+- Create: `src/lib/auth/session.ts`
+- Test: `src/lib/auth/session.test.ts`
+- Create: `src/app/admin/actions/auth.ts`
+- Create: `src/app/admin/login/page.tsx`
+
+- [ ] **Step 1: Write failing auth tests**
+
+Tests must prove configured credentials validate, wrong credentials fail, signed session values verify, and tampered session values fail.
+
+- [ ] **Step 2: Implement session helpers**
+
+Use `ADMIN_USERNAME`, `ADMIN_PASSWORD`, and `AUTH_SECRET`. Store signed HTTP-only cookie named `perfumecaps_admin`.
+
+- [ ] **Step 3: Add login/logout actions and login page**
+
+Login sets cookie and redirects to `/admin`. Logout clears cookie and redirects to `/admin/login`.
+
+- [ ] **Step 4: Verify and commit**
+
+```bash
+npm run test:run -- src/lib/auth/session.test.ts
+npm run lint
+git add src/lib/auth/session.ts src/lib/auth/session.test.ts src/app/admin/actions/auth.ts src/app/admin/login/page.tsx
+git commit -m "feat: add admin authentication"
+```
+
+---
+
+### Task 8: Add Public Inquiry Action And Form
 
 **Files:**
 - Create: `src/app/actions/inquiries.ts`
+- Test: `src/app/actions/inquiries.test.ts`
 - Create: `src/components/InquiryForm.tsx`
 - Modify: `src/components/ContactForm.tsx`
 - Modify: `src/app/contact/page.tsx`
 
-- [ ] **Step 1: Write failing action mapping test**
+- [ ] **Step 1: Write failing mapping test**
 
-Create `src/app/actions/inquiries.test.ts` for a pure exported helper named `formDataToInquiryInput(formData)`. The test must prove `name`, `email`, `message`, `sourcePath`, `productId`, and `productTitle` are copied from `FormData` into the object passed to `parseInquiryInput`.
+Test a pure helper `formDataToInquiryInput(formData)` copies form fields into an object accepted by `parseInquiryInput`.
 
-- [ ] **Step 2: Implement public inquiry action**
+- [ ] **Step 2: Implement Server Action**
 
-Create `src/app/actions/inquiries.ts`:
+`submitInquiryAction` calls `getDb()`, validates form input, writes through `createInquiry`, revalidates admin inquiry paths, and returns inline form state.
 
-```ts
-"use server";
+- [ ] **Step 3: Implement form UI**
 
-import { revalidatePath } from "next/cache";
-import { getDatabase } from "@/lib/db/connection";
-import { createInquiry } from "@/lib/db/inquiries";
-import { parseInquiryInput } from "@/lib/validation/inquiry";
+Use `useActionState`. Render field errors and success message. Include hidden source/product fields.
 
-export type InquiryFormState = {
-  ok: boolean;
-  message: string;
-  errors?: Record<string, string[] | undefined>;
-};
-
-export function formDataToInquiryInput(formData: FormData) {
-  return {
-    name: formData.get("name"),
-    email: formData.get("email"),
-    company: formData.get("company"),
-    phone: formData.get("phone"),
-    productInterest: formData.get("productInterest"),
-    quantity: formData.get("quantity"),
-    message: formData.get("message"),
-    sourcePath: formData.get("sourcePath"),
-    productId: formData.get("productId") || null,
-    productTitle: formData.get("productTitle"),
-  };
-}
-
-export async function submitInquiryAction(_state: InquiryFormState, formData: FormData): Promise<InquiryFormState> {
-  const parsed = parseInquiryInput(formDataToInquiryInput(formData));
-
-  if (!parsed.success) {
-    return { ok: false, message: "Please check the highlighted fields.", errors: parsed.errors };
-  }
-
-  createInquiry(getDatabase(), parsed.data);
-  revalidatePath("/admin/inquiries");
-  return { ok: true, message: "Thank you. Your inquiry has been submitted." };
-}
-```
-
-- [ ] **Step 3: Implement `InquiryForm` client component**
-
-Use `useActionState(submitInquiryAction, initialState)`. Render inline success/error text. Include hidden `sourcePath`, `productId`, and `productTitle` props.
-
-- [ ] **Step 4: Replace contact form alert**
-
-Change `src/components/ContactForm.tsx` to render `InquiryForm` or update `src/app/contact/page.tsx` to import `InquiryForm` directly. Remove the `alert()`-only submit behavior.
-
-- [ ] **Step 5: Run lint**
-
-Run:
+- [ ] **Step 4: Verify and commit**
 
 ```bash
+npm run test:run -- src/app/actions/inquiries.test.ts
 npm run lint
-```
-
-Expected: PASS.
-
-- [ ] **Step 6: Commit**
-
-```bash
-git add src/app/actions/inquiries.ts src/components/InquiryForm.tsx src/components/ContactForm.tsx src/app/contact/page.tsx
+git add src/app/actions/inquiries.ts src/app/actions/inquiries.test.ts src/components/InquiryForm.tsx src/components/ContactForm.tsx src/app/contact/page.tsx
 git commit -m "feat: persist public inquiries"
 ```
 
 ---
 
-### Task 9: Convert Public Product Pages To SQLite
+### Task 9: Convert Public Product Pages To Database
 
 **Files:**
 - Modify: `src/app/products/page.tsx`
 - Create: `src/app/products/[slug]/page.tsx`
 - Modify: `src/app/page.tsx`
 
-- [ ] **Step 1: Update product listing**
+- [ ] **Step 1: Update listing and home**
 
-Replace hard-coded product arrays in `src/app/products/page.tsx` with `listPublishedProducts(getDatabase())`. Keep existing card layout. Each card links to `/products/${product.slug}` and has a secondary inquiry CTA.
+Use `await getDb()` and product repository helpers. Keep existing visual layout. Link cards to `/products/[slug]`.
 
 - [ ] **Step 2: Add product detail page**
 
-Create `src/app/products/[slug]/page.tsx`:
+Render gallery, summary, description, specifications, JSON-LD, and product-tied `InquiryForm`. Missing/unpublished products call `notFound()`.
 
-- fetch product by slug with `getPublishedProductBySlug`
-- call `notFound()` for missing/unpublished records
-- export `generateMetadata`
-- render title, summary, main image, gallery, description, specifications, and `InquiryForm`
-- include product JSON-LD script
-
-- [ ] **Step 3: Update home featured products**
-
-In `src/app/page.tsx`, replace the local featured product array with `listPublishedProducts(getDatabase(), 3)`.
-
-- [ ] **Step 4: Run verification**
-
-Run:
+- [ ] **Step 3: Verify and commit**
 
 ```bash
 npm run lint
 npm run build
-```
-
-Expected: both pass and `/products/[slug]` builds.
-
-- [ ] **Step 5: Commit**
-
-```bash
 git add src/app/products/page.tsx src/app/products/[slug]/page.tsx src/app/page.tsx
 git commit -m "feat: add database-backed product pages"
 ```
 
 ---
 
-### Task 10: Convert Public Blog Pages To SQLite
+### Task 10: Convert Public Blog Pages To Database
 
 **Files:**
 - Modify: `src/app/blog/page.tsx`
@@ -1147,82 +543,49 @@ git commit -m "feat: add database-backed product pages"
 
 - [ ] **Step 1: Update blog listing**
 
-Replace hard-coded blog post arrays in `src/app/blog/page.tsx` with `listPublishedPosts(getDatabase())`. Keep the existing hero, filter bar, three-column card grid, cover image, category pill, date, author, excerpt, and `Read More` link structure.
+Use `await getDb()` and blog repository helpers. Keep existing hero, filters, card grid, cover image, category pill, date, author, excerpt, and read-more structure.
 
 - [ ] **Step 2: Add blog detail page**
 
-Create `src/app/blog/[slug]/page.tsx`:
+Render cover, metadata, content, recent posts, metadata, and BlogPosting JSON-LD. Missing/unpublished posts call `notFound()`.
 
-- fetch post by slug with `getPublishedPostBySlug`
-- call `notFound()` for missing/unpublished records
-- export `generateMetadata`
-- render title, cover, category, author, date, content, and recent posts
-- include BlogPosting JSON-LD script
-
-- [ ] **Step 3: Run verification**
-
-Run:
+- [ ] **Step 3: Verify and commit**
 
 ```bash
 npm run lint
 npm run build
-```
-
-Expected: PASS.
-
-- [ ] **Step 4: Commit**
-
-```bash
 git add src/app/blog/page.tsx src/app/blog/[slug]/page.tsx
 git commit -m "feat: add database-backed blog pages"
 ```
 
 ---
 
-### Task 11: Add Protected Admin Shell And Dashboard
+### Task 11: Add Protected Admin Dashboard
 
 **Files:**
 - Create: `src/components/admin/AdminShell.tsx`
 - Create: `src/lib/db/dashboard.ts`
-- Create: `src/app/admin/layout.tsx`
-- Create: `src/app/admin/page.tsx`
 - Test: `src/lib/db/dashboard.test.ts`
+- Create: `src/app/admin/(protected)/layout.tsx`
+- Create: `src/app/admin/(protected)/page.tsx`
 
-- [ ] **Step 1: Write failing dashboard aggregate test**
+- [ ] **Step 1: Write failing dashboard test**
 
-Test that dashboard counts total products, total posts, new inquiries, and returns recent inquiries.
+Test counts for products, posts, new inquiries, and recent inquiries through the local test adapter.
 
-- [ ] **Step 2: Implement dashboard helper**
+- [ ] **Step 2: Implement dashboard repository**
 
-Create `getDashboardStats(db)` in `src/lib/db/dashboard.ts`.
+Create `getDashboardStats(db)`.
 
-- [ ] **Step 3: Create protected admin layout**
+- [ ] **Step 3: Implement protected admin shell**
 
-`src/app/admin/layout.tsx` must call `requireAdmin()` except for `/admin/login`. Because nested layouts apply to login if placed directly under `/admin`, keep login outside the protected layout by using route groups:
+Protected layout calls `requireAdmin()`. Login remains outside `(protected)` route group.
 
-- Move protected admin pages under `src/app/admin/(protected)/...`
-- Keep `src/app/admin/login/page.tsx` outside the protected group
-
-Use route group files so URLs remain `/admin`, `/admin/products`, and so on.
-
-- [ ] **Step 4: Create dashboard page**
-
-`src/app/admin/(protected)/page.tsx` renders dashboard cards and recent inquiry links.
-
-- [ ] **Step 5: Run tests and build**
-
-Run:
+- [ ] **Step 4: Verify and commit**
 
 ```bash
 npm run test:run -- src/lib/db/dashboard.test.ts
 npm run build
-```
-
-Expected: PASS.
-
-- [ ] **Step 6: Commit**
-
-```bash
 git add src/components/admin/AdminShell.tsx src/lib/db/dashboard.ts src/lib/db/dashboard.test.ts src/app/admin
 git commit -m "feat: add admin dashboard"
 ```
@@ -1238,41 +601,19 @@ git commit -m "feat: add admin dashboard"
 - Create: `src/app/admin/(protected)/products/new/page.tsx`
 - Create: `src/app/admin/(protected)/products/[id]/edit/page.tsx`
 
-- [ ] **Step 1: Implement protected product actions**
+- [ ] **Step 1: Implement protected actions**
 
-Actions:
+Actions: create, update, delete, publish/unpublish. Each calls `requireAdmin()`, validates input, mutates through repositories, and revalidates public/admin paths.
 
-- `createProductAction`
-- `updateProductAction`
-- `deleteProductAction`
-- `toggleProductPublishedAction`
+- [ ] **Step 2: Implement product admin UI**
 
-Each action must call `requireAdmin()`, parse form input with `parseProductForm`, mutate through repository helpers, and `revalidatePath` for `/products`, `/admin/products`, and affected detail pages.
+List supports search and status filters. Form supports title, slug, category, summary, description, image paths, gallery paths, specs, SEO fields, publish checkbox, and sort order.
 
-- [ ] **Step 2: Implement product form component**
-
-`ProductForm` renders fields for title, slug, category, summary, description, main image path, gallery image paths, specifications textarea, SEO title, SEO description, publish checkbox, and sort order.
-
-Use text path inputs for images in this task. File upload controls are implemented only in Task 15.
-
-- [ ] **Step 3: Implement product admin pages**
-
-List page supports query and status search params. New/edit pages render `ProductForm`. Delete and publish buttons post to actions.
-
-- [ ] **Step 4: Run verification**
-
-Run:
+- [ ] **Step 3: Verify and commit**
 
 ```bash
 npm run lint
 npm run build
-```
-
-Expected: PASS.
-
-- [ ] **Step 5: Commit**
-
-```bash
 git add src/app/admin/actions/products.ts src/components/admin/ProductForm.tsx src/app/admin/'(protected)'/products
 git commit -m "feat: add admin product management"
 ```
@@ -1288,39 +629,19 @@ git commit -m "feat: add admin product management"
 - Create: `src/app/admin/(protected)/blog/new/page.tsx`
 - Create: `src/app/admin/(protected)/blog/[id]/edit/page.tsx`
 
-- [ ] **Step 1: Implement protected blog actions**
+- [ ] **Step 1: Implement protected actions**
 
-Actions:
+Actions: create, update, delete, publish/unpublish. Each calls `requireAdmin()`, validates input, mutates through repositories, and revalidates public/admin paths.
 
-- `createPostAction`
-- `updatePostAction`
-- `deletePostAction`
-- `togglePostPublishedAction`
+- [ ] **Step 2: Implement blog admin UI**
 
-Each action must call `requireAdmin()`, parse form input with `parsePostForm`, mutate through repository helpers, and `revalidatePath` for `/blog`, `/admin/blog`, and affected detail pages.
+List supports search and status filters. Form supports title, slug, category, excerpt, content, cover image path, author, SEO fields, publish checkbox, and published date.
 
-- [ ] **Step 2: Implement post form component**
-
-`PostForm` renders title, slug, category, excerpt, content textarea, cover image path, author, SEO title, SEO description, publish checkbox, and published date.
-
-- [ ] **Step 3: Implement blog admin pages**
-
-List page supports query and status search params. New/edit pages render `PostForm`. Delete and publish buttons post to actions.
-
-- [ ] **Step 4: Run verification**
-
-Run:
+- [ ] **Step 3: Verify and commit**
 
 ```bash
 npm run lint
 npm run build
-```
-
-Expected: PASS.
-
-- [ ] **Step 5: Commit**
-
-```bash
 git add src/app/admin/actions/posts.ts src/components/admin/PostForm.tsx src/app/admin/'(protected)'/blog
 git commit -m "feat: add admin blog management"
 ```
@@ -1336,30 +657,17 @@ git commit -m "feat: add admin blog management"
 
 - [ ] **Step 1: Implement protected inquiry action**
 
-Create `updateInquiryStatusAction(formData)` that calls `requireAdmin()`, validates `id` and `status`, calls `updateInquiryStatus`, and revalidates `/admin` and `/admin/inquiries`.
+`updateInquiryStatusAction` calls `requireAdmin()`, validates id/status, updates through repository, and revalidates `/admin` plus `/admin/inquiries`.
 
-- [ ] **Step 2: Implement inquiry list**
+- [ ] **Step 2: Implement inquiry pages**
 
-`/admin/inquiries` reads optional `status` search param and renders newest inquiries first. Show customer name, email, product title or product interest, status, and created date.
+List supports status filter and newest-first ordering. Detail shows full customer info, message, source path, product snapshot, and status toggle.
 
-- [ ] **Step 3: Implement inquiry detail**
-
-`/admin/inquiries/[id]` renders full customer details, source path, product snapshot, message, and a button to toggle status.
-
-- [ ] **Step 4: Run verification**
-
-Run:
+- [ ] **Step 3: Verify and commit**
 
 ```bash
 npm run lint
 npm run build
-```
-
-Expected: PASS.
-
-- [ ] **Step 5: Commit**
-
-```bash
 git add src/app/admin/actions/inquiries.ts src/app/admin/'(protected)'/inquiries
 git commit -m "feat: add admin inquiry review"
 ```
@@ -1376,69 +684,53 @@ git commit -m "feat: add admin inquiry review"
 
 - [ ] **Step 1: Implement protected upload action**
 
-Create `uploadImageAction(formData)` that:
+Accept JPEG, PNG, WebP, and GIF up to 5 MB. Write to `public/uploads/YYYY/MM/<random-name>.<ext>`. Return a public path. Reject invalid files with an admin-readable error.
 
-- calls `requireAdmin()`
-- reads a `File` from `image`
-- accepts `image/jpeg`, `image/png`, `image/webp`, and `image/gif`
-- rejects empty files and files larger than 5 MB
-- writes to `public/uploads/YYYY/MM/<safe-random-name>.<ext>`
-- returns or redirects with the public path
+- [ ] **Step 2: Add upload controls**
 
-- [ ] **Step 2: Add upload fields to forms**
+Product and blog forms keep manual path fields and add file upload controls.
 
-Add file input controls to product and blog forms. Keep existing path text inputs so users can still paste a URL/path manually.
-
-- [ ] **Step 3: Run verification**
-
-Run:
+- [ ] **Step 3: Verify and commit**
 
 ```bash
 npm run lint
 npm run build
-```
-
-Expected: PASS.
-
-- [ ] **Step 4: Commit**
-
-```bash
 git add src/app/admin/actions/uploads.ts src/components/admin/ProductForm.tsx src/components/admin/PostForm.tsx public/uploads/.gitkeep
 git commit -m "feat: add admin image uploads"
 ```
 
 ---
 
-### Task 16: Update Sitemap And Metadata
+### Task 16: Update Sitemap, Env Docs, And Deployment Notes
 
 **Files:**
 - Modify: `src/app/sitemap.ts`
-- Modify: `src/app/products/[slug]/page.tsx`
-- Modify: `src/app/blog/[slug]/page.tsx`
+- Create: `.env.example`
+- Create or modify: `README.md`
 
 - [ ] **Step 1: Update sitemap**
 
-Include static routes plus published product and blog detail routes from SQLite. Use `NEXT_PUBLIC_SITE_URL` fallback already present in the project.
+Include static public routes plus published product and blog detail routes through repository helpers.
 
-- [ ] **Step 2: Verify detail metadata**
+- [ ] **Step 2: Add environment template**
 
-Ensure product and blog detail pages export `generateMetadata` using SEO fields with title/description fallbacks.
+`.env.example` must include MySQL production variables, SQLite local fallback variables, admin credentials, auth secret, and site URL placeholders without real secrets.
 
-- [ ] **Step 3: Run build**
+- [ ] **Step 3: Update README deployment section**
 
-Run:
+Document:
+
+- local SQLite development command flow.
+- MySQL production environment variables.
+- `npm install`, `npm run build`, `npm run start`.
+- Hostinger Node.js deployment notes.
+
+- [ ] **Step 4: Verify and commit**
 
 ```bash
 npm run build
-```
-
-Expected: PASS.
-
-- [ ] **Step 4: Commit**
-
-```bash
-git add src/app/sitemap.ts src/app/products/[slug]/page.tsx src/app/blog/[slug]/page.tsx
-git commit -m "feat: include dynamic content in sitemap"
+git add src/app/sitemap.ts .env.example README.md
+git commit -m "docs: add database deployment configuration"
 ```
 
 ---
@@ -1446,11 +738,9 @@ git commit -m "feat: include dynamic content in sitemap"
 ### Task 17: Final Verification And LAN Smoke Test
 
 **Files:**
-- Modify: files touched by preceding tasks only when a verification step identifies a concrete failure
+- Modify only files that fail verification.
 
-- [ ] **Step 1: Run full automated checks**
-
-Run:
+- [ ] **Step 1: Run full checks**
 
 ```bash
 npm run test:run
@@ -1460,77 +750,57 @@ npm run build
 
 Expected: all pass.
 
-- [ ] **Step 2: Start dev server on LAN**
+- [ ] **Step 2: Run local SQLite smoke test**
+
+Start:
+
+```bash
+DATABASE_PROVIDER=sqlite SQLITE_DATABASE_PATH=data/site.sqlite npm run dev -- --hostname 0.0.0.0 --port 3002
+```
+
+Verify public pages, product detail, blog detail, inquiry submission, admin login, inquiry review, product edit, and blog edit.
+
+- [ ] **Step 3: Run MySQL connection smoke test**
+
+With a real MySQL database available, set:
+
+```bash
+DATABASE_PROVIDER=mysql
+MYSQL_HOST=<host>
+MYSQL_PORT=3306
+MYSQL_DATABASE=<database>
+MYSQL_USER=<user>
+MYSQL_PASSWORD=<password>
+MYSQL_SSL=false
+```
 
 Run:
 
 ```bash
-npm run dev -- --hostname 0.0.0.0 --port 3002
+npm run build
+npm run start
 ```
 
-If `3002` is busy, use the next free port and record the actual URL.
+Verify the app starts, migrations run, seed data appears, and inquiry submission writes to MySQL.
 
-- [ ] **Step 3: Manual public smoke test**
+- [ ] **Step 4: Commit final fixes**
 
-Open:
-
-- `/`
-- `/products`
-- one `/products/[slug]`
-- `/blog`
-- one `/blog/[slug]`
-- `/contact`
-
-Expected: pages render without server errors, product/blog content comes from seeded SQLite data, and detail routes work.
-
-- [ ] **Step 4: Manual inquiry smoke test**
-
-Submit an inquiry on product detail with:
-
-- name: `Test Buyer`
-- email: `buyer@example.com`
-- quantity: `1000 pcs`
-- message: `Please quote this cap.`
-
-Expected: inline success message appears.
-
-- [ ] **Step 5: Manual admin smoke test**
-
-Set local environment:
-
-```bash
-ADMIN_USERNAME=admin
-ADMIN_PASSWORD=change-me
-AUTH_SECRET=local-development-secret
-```
-
-Open `/admin/login`, log in, and confirm:
-
-- dashboard loads
-- submitted inquiry appears in `/admin/inquiries`
-- inquiry can be marked handled
-- product can be edited and visible on the public product detail page
-- blog post can be edited and visible on the public blog detail page
-
-- [ ] **Step 6: Commit final fixes**
-
-If smoke testing required small fixes:
+If fixes were required:
 
 ```bash
 git status --short
 git add path/to/fixed-file
-git commit -m "fix: complete trade site smoke test"
+git commit -m "fix: complete database deployment smoke test"
 ```
 
-If no fixes were needed, do not create an empty commit.
+Do not create an empty commit.
 
 ---
 
 ## Self-Review Checklist
 
-- Spec coverage: product maintenance, blog maintenance, product detail pages, inquiry submission, and backend inquiry review are covered.
-- TDD coverage: repositories, validation, auth, and dashboard aggregates have failing-test-first tasks.
-- Runtime verification: lint, build, and manual smoke tests are included.
-- Data migration: current hard-coded product and blog content is required as seed data.
-- Security: protected pages and Server Actions must call auth helpers.
-- Scope control: multi-user auth, external DB, rich text editor, email notifications, ecommerce, and CDN storage remain out of scope.
+- Spec coverage: MySQL production, SQLite local debugging, environment-driven configuration, product maintenance, blog maintenance, product details, inquiries, and admin review are covered.
+- Provider isolation: UI and Server Actions depend on repository helpers, not provider clients.
+- TDD coverage: config, schema, adapters, repositories, validation, auth, and dashboard have failing-test-first tasks.
+- Deployment coverage: `.env.example`, README, Hostinger notes, MySQL smoke test, and local SQLite smoke test are included.
+- Security: no credentials are committed; admin writes re-check auth.

@@ -6,7 +6,7 @@ Refactor the current perfume cap marketing site into a maintainable foreign trad
 
 ## Confirmed Decisions
 
-- Data storage: local SQLite database.
+- Data storage: production uses MySQL configured by environment variables; local development may use SQLite for lightweight debugging.
 - Admin model: one administrator account configured through environment variables.
 - Media storage: uploaded images saved under `public/uploads`; database rows store public image paths.
 - Editing model: plain form fields and textarea content first. Rich text editing is out of scope for this implementation.
@@ -22,14 +22,31 @@ The implementation should work with the current dirty worktree and preserve exis
 
 The system stays inside the existing Next.js application.
 
-- `src/lib/db` owns SQLite connection setup, schema initialization, seed data, and repository-style query helpers.
-- Public pages read only published records from SQLite.
+- `src/lib/db` owns database adapter selection, MySQL and SQLite connection setup, schema initialization, seed data, and repository-style query helpers.
+- Public pages read only published records through the database repository layer.
 - Admin pages read all records and mutate data through Server Actions.
-- Public inquiry forms submit through Server Actions and write to SQLite.
+- Public inquiry forms submit through Server Actions and write through the configured database adapter.
 - Admin authentication uses signed or encrypted cookies and environment credentials.
 - Image uploads write files to `public/uploads` and return a public path such as `/uploads/products/example.webp`.
 
 Server Actions and admin pages must check authentication before every protected read or write. Public mutation actions must validate form input on the server before writing to the database.
+
+## Database Configuration
+
+Production uses MySQL. Local development can use SQLite when a MySQL server is not available.
+
+Environment variables:
+
+- `DATABASE_PROVIDER`: `mysql` or `sqlite`; defaults to `sqlite` for local development.
+- `MYSQL_HOST`: MySQL host for production.
+- `MYSQL_PORT`: MySQL port; defaults to `3306`.
+- `MYSQL_DATABASE`: MySQL database name.
+- `MYSQL_USER`: MySQL username.
+- `MYSQL_PASSWORD`: MySQL password.
+- `MYSQL_SSL`: optional `true` or `false`, used when the hosting provider requires TLS.
+- `SQLITE_DATABASE_PATH`: local SQLite file path; defaults to `data/site.sqlite`.
+
+The repository layer must expose the same product, post, inquiry, and dashboard operations regardless of provider. Public pages, Server Actions, and admin pages must depend on the repository interfaces rather than provider-specific SQL clients. MySQL is the deployment target; SQLite is only a local debugging and test convenience.
 
 ## Data Model
 
@@ -185,7 +202,7 @@ Capabilities:
 
 Route: `/products`
 
-Reads published products from SQLite. Displays category, summary, main image, and a link to each detail page.
+Reads published products through the database repository layer. Displays category, summary, main image, and a link to each detail page.
 
 ### Product Detail
 
@@ -207,7 +224,7 @@ Missing or unpublished products return a not-found response.
 
 Route: `/blog`
 
-Reads published posts from SQLite. Displays cover image, category, publish date, author, excerpt, and link to each detail page.
+Reads published posts through the database repository layer. Displays cover image, category, publish date, author, excerpt, and link to each detail page.
 
 ### Blog Detail
 
@@ -227,7 +244,7 @@ Missing or unpublished posts return a not-found response.
 
 ### Home Page
 
-The featured products section reads published products from SQLite using `sort_order`. If fewer products are available, it shows the available records without failing.
+The featured products section reads published products through the repository layer using `sort_order`. If fewer products are available, it shows the available records without failing.
 
 ### Sitemap
 
@@ -277,7 +294,8 @@ On success, the user sees an inline success message. The action writes a `new` i
 
 Automated tests should cover:
 
-- SQLite schema initialization.
+- Database schema initialization and repository behavior against SQLite for fast local tests.
+- MySQL SQL migration/schema generation through deterministic migration strings.
 - Product create/update/query behavior.
 - Blog create/update/query behavior.
 - Inquiry create and status update behavior.
@@ -292,7 +310,7 @@ Project verification commands:
 Manual verification:
 
 - Start the development server on a LAN-accessible host.
-- Open `/products` and confirm products come from SQLite.
+- Open `/products` and confirm products come from the configured database.
 - Open a product detail page.
 - Submit a product inquiry.
 - Log into `/admin`.
@@ -305,7 +323,6 @@ Manual verification:
 ## Out Of Scope
 
 - Multi-admin accounts and role-based permissions.
-- External database providers.
 - External object storage/CDN.
 - Rich text editor integration.
 - Payment, cart, online ordering, or customer accounts.
@@ -314,6 +331,8 @@ Manual verification:
 ## Implementation Notes
 
 - The implementation should use dependencies compatible with Next.js 16 and the current Node runtime.
-- SQLite access must stay server-only and must not be imported by Client Components.
+- Database access must stay server-only and must not be imported by Client Components.
+- MySQL credentials and admin credentials must come from environment variables and must not be committed.
+- Local SQLite fallback must not change the application-level behavior compared with MySQL.
 - Existing hard-coded product and blog content should seed the initial database so the public site does not start empty.
 - Existing uncommitted user work must not be reverted.
