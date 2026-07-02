@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Juhong Website
 
-## Getting Started
+Next.js foreign trade website for perfume cap products. The site supports public product/blog pages, persistent buyer inquiries, and a protected admin area for products, blog posts, inquiries, and image uploads.
 
-First, run the development server:
+## Local Development
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Copy the environment template:
+
+```bash
+cp .env.example .env.local
+```
+
+For local debugging, keep SQLite enabled:
+
+```bash
+DATABASE_PROVIDER=sqlite
+SQLITE_DATABASE_PATH=data/site.sqlite
+```
+
+Set admin credentials in `.env.local`:
+
+```bash
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=your-local-password
+AUTH_SECRET=replace-with-a-long-random-string
+```
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For LAN testing:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run dev -- --hostname 0.0.0.0 --port 3002
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Production Database
 
-## Learn More
+Production should use MySQL. Configure these variables in the hosting control panel:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+DATABASE_PROVIDER=mysql
+MYSQL_HOST=your-mysql-host
+MYSQL_PORT=3306
+MYSQL_DATABASE=your-database
+MYSQL_USER=your-database-user
+MYSQL_PASSWORD=your-database-password
+MYSQL_SSL=false
+NEXT_PUBLIC_SITE_URL=https://your-domain.com
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=use-a-strong-password
+AUTH_SECRET=use-a-long-random-secret
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Do not commit real credentials.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Build And Start
 
-## Deploy on Vercel
+Run checks before deployment:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run test:run
+npm run lint
+npm run build
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Start the production server:
+
+```bash
+npm run start
+```
+
+## Hostinger Notes
+
+Use Hostinger's Node.js application hosting for this project. Upload or pull the repository, install dependencies with `npm install`, set the environment variables above, then run `npm run build`.
+
+The startup command should be:
+
+```bash
+npm run start
+```
+
+Make sure the selected Node.js version supports Next.js 16 and React 19. Uploaded images are stored under `public/uploads`, so confirm the deployment target keeps that directory writable and persistent across restarts. If Hostinger redeploys wipe application files, move uploads to persistent storage before using the admin upload feature in production.
