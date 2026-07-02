@@ -3,6 +3,7 @@ import "server-only";
 import type { DbAdapter } from "./adapter";
 import { getDatabaseConfig } from "./config";
 import { createMysqlAdapter } from "./mysql";
+import { seedInitialContent } from "./seed";
 import { createSqliteAdapter } from "./sqlite";
 
 let cached: Promise<DbAdapter> | null = null;
@@ -15,6 +16,7 @@ async function createAdapter() {
       : createSqliteAdapter(config.path);
 
   await adapter.migrate();
+  await seedInitialContent(adapter);
   return adapter;
 }
 
