@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import type { Post } from "@/lib/db/types";
 import type { PostFormState } from "@/app/admin/actions/posts";
+import ImagePathField from "./ImagePathField";
 
 type PostFormProps = {
   post?: Post;
@@ -51,7 +52,7 @@ export default function PostForm({ post, action, submitLabel }: PostFormProps) {
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field
+        <ImagePathField
           label="Cover Image Path"
           name="coverImage"
           defaultValue={post?.coverImage}

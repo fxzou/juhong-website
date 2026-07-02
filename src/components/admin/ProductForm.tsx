@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import type { Product } from "@/lib/db/types";
 import type { ProductFormState } from "@/app/admin/actions/products";
+import ImagePathField from "./ImagePathField";
 
 type ProductFormProps = {
   product?: Product;
@@ -59,7 +60,7 @@ export default function ProductForm({
         error={state.errors?.description?.[0]}
       />
 
-      <Field
+      <ImagePathField
         label="Main Image Path"
         name="mainImage"
         defaultValue={product?.mainImage}
